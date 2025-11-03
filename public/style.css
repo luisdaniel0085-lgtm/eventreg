@@ -13,24 +13,25 @@ body {
     font-family: 'Roboto', Tahoma, Geneva, Verdana, sans-serif !important;
 }
 
-
 .card {
-    background: #2980b9;
+    background: #4999ce;
     border: none !important;
     backdrop-filter: blur(10px);
 }
 
-
+header {
+    margin-top: 40px;
+    text-align: center;
+}
 h1 {
     color: #2d3748 !important;
     font-size: 2rem !important;
-    margin-bottom: 0.5rem !important;
 }
 
 h1::after {
     content: '';
     display: block;
-    width: 200px;
+    width: 70%;
     height: 3px;
     background: linear-gradient(90deg, #17a2b8, #20c997);
     margin: 15px auto;
@@ -41,7 +42,6 @@ h1::after {
     display: block;
     color: #718096;
     font-size: 1rem;
-    margin-top: 10px;
 }
 
 .form-label {
@@ -68,18 +68,15 @@ h1::after {
     box-shadow: 0 0 0 0.2rem rgba(23, 162, 184, 0.25) !important;
 }
 
-/* Time Slot Styling */
 .d-flex.gap-2 .align-self-center {
     font-weight: bold;
     color: #4a5568;
 }
 
-/* Guest Counter Buttons */
 .input-group .btn-outline-secondary {
     border: 1px solid #17a2b8 !important;
     color: black !important;
     background-color: white !important;
-    border-radius: 20px !important;
     margin: 0 5px !important;
     font-weight: bold;
     transition: all 0.3s ease !important;
@@ -97,7 +94,6 @@ h1::after {
     text-align: center;
 }
 
-/* Radio Buttons */
 .form-check-input {
     width: 1.2em !important;
     height: 1.2em !important;
@@ -106,8 +102,7 @@ h1::after {
 }
 
 .form-check-input:checked {
-    background-color: #17a2b8 !important;
-    border-color: #17a2b8 !important;
+    background-color: #000000 !important;
 }
 
 .form-check-label {
@@ -116,12 +111,6 @@ h1::after {
     margin-left: 5px !important;
 }
 
-/* Table Container */
-.table-container-fluid {
-    margin-top: 3rem;
-}
-
-/* Table Styling */
 #reservationTable {
     margin: 0 !important;
 }
@@ -136,13 +125,11 @@ h1::after {
 
 /* Modal Styling */
 .modal-content {
-    border-radius: 20px !important;
     border: none !important;
 }
 
 .modal-header {
     background-color: #17a2b8 !important;
-    border-radius: 20px 20px 0 0 !important;
     color: white !important;
 }
 
@@ -154,7 +141,6 @@ h1::after {
     filter: brightness(0) invert(1);
 }
 
-/* Card Shadow Enhancement */
 .shadow-sm {
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.1) !important;
 }
@@ -163,7 +149,6 @@ h2 {
         color: white !important;
     }
 
-/* Responsive Typography */
 @media (max-width: 768px) {
     h1 {
         font-size: 1.5rem !important;
@@ -175,7 +160,6 @@ h2 {
     }
 }
 
-/* Remove dropdown arrows */
 .form-select {
     appearance: none !important;
     -webkit-appearance: none !important;
@@ -184,7 +168,6 @@ h2 {
     padding-right: 15px !important;
 }
 
-/* Also remove for select elements in time slot */
 select.form-select {
     appearance: none !important;
     -webkit-appearance: none !important;

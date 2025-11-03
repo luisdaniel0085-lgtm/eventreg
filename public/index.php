@@ -10,12 +10,15 @@
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
+
+<header>
+    <h1 class="fw-bold">EVENT REGISTRATION FORM</h1>
+</header>
     <div class="container py-5">
         <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
-        <!-- Header -->
         <div class="text-center mb-4">
-            <h1 class="fw-bold">EVENT REGISTRATION<br>FORM</h1>
+
         </div>
 
         <!-- Form Section -->
