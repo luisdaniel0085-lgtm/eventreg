@@ -16,30 +16,34 @@ function fetchReservations() {
                 data.data.forEach(res => {
                     const row = document.createElement('tr');
                     row.innerHTML = `
-                        <td>${escapeHtml(res.full_name)}</td>
-                        <td>${escapeHtml(res.email)}</td>
-                        <td>${escapeHtml(res.phone)}</td>
-                        <td>${escapeHtml(res.reg_date)}</td>
-                        <td>${escapeHtml(res.reserve_date)}</td>
-                        <td>${escapeHtml(res.time_slot)}</td>
-                        <td>${escapeHtml(res.guests)}</td>
-                        <td>${escapeHtml(res.attendance_type)}</td>
-                        <td>
-                          <div class="d-flex gap-2">
-                            <button class="btn btn-sm btn-primary btn-edit" 
-                              data-id="${res.id}"
-                              data-full_name="${escapeAttr(res.full_name)}"
-                              data-email="${escapeAttr(res.email)}"
-                              data-phone="${escapeAttr(res.phone)}"
-                              data-reserve_date="${escapeAttr(res.reserve_date)}"
-                              data-time_slot="${escapeAttr(res.time_slot)}"
-                              data-guests="${escapeAttr(res.guests)}"
-                              data-attendance_type="${escapeAttr(res.attendance_type)}"
-                            >Edit</button>
-
-                            <button class="btn btn-sm btn-danger btn-delete" data-id="${res.id}">Delete</button>
-                          </div>
-                        </td>
+                    <td>${escapeHtml(res.full_name)}</td>
+                    <td>${escapeHtml(res.email)}</td>
+                    <td>${escapeHtml(res.phone)}</td>
+                    <td>${escapeHtml(res.reg_date)}</td>
+                    <td>${escapeHtml(res.reserve_date)}</td>
+                    <td>${escapeHtml(res.time_slot)}</td>
+                    <td>${escapeHtml(res.guests)}</td>
+                    <td>${escapeHtml(res.attendance_type)}</td>
+                    <td>
+                        <div class="d-flex gap-2">
+                        <button 
+                            type="button" 
+                            class="btn btn-primary btn-sm editBtn" 
+                            data-bs-toggle="modal" 
+                            data-bs-target="#editModal"
+                            data-id="${res.id}"
+                            data-full_name="${escapeAttr(res.full_name)}"
+                            data-email="${escapeAttr(res.email)}"
+                            data-phone="${escapeAttr(res.phone)}"
+                            data-reserve_date="${escapeAttr(res.reserve_date)}"
+                            data-time_slot="${escapeAttr(res.time_slot)}"
+                            data-guests="${escapeAttr(res.guests)}"
+                            data-attendance_type="${escapeAttr(res.attendance_type)}">
+                            Edit
+                                </button>
+                                <button class="btn btn-sm btn-danger btn-delete" data-id="${res.id}">Delete</button>
+                                </td>
+                                </div>          
                     `;
                     tbody.appendChild(row);
                 });
@@ -65,7 +69,7 @@ function escapeAttr(str) {
 }
 
 document.addEventListener('click', function(e) {
-    const editBtn = e.target.closest('.btn-edit');
+    const editBtn = e.target.closest('.editBtn');
     const delBtn = e.target.closest('.btn-delete');
 
     if (editBtn) {
@@ -81,7 +85,6 @@ document.addEventListener('click', function(e) {
 });
 
 function openEditModal(dataset) {
-    // populate hours dropdown if empty
     populateHourOptions();
 
     document.getElementById('editId').value = dataset.id || '';
@@ -103,15 +106,12 @@ function openEditModal(dataset) {
         if (mm) document.getElementById('editMinutes').value = mm;
         if (ampm) document.getElementById('editAmpm').value = ampm;
     }
+        if (dataset.attendance_type === 'Online') {
+            document.getElementById('editOnline').checked = true;
+        } else {
+            document.getElementById('editInPerson').checked = true;
+        }
 
-    document.getElementById('editGuests').value = dataset.guests || 1;
-    if (dataset.attendance_type === 'Online') {
-        document.getElementById('editOnline').checked = true;
-    } else {
-        document.getElementById('editInPerson').checked = true;
-    }
-
-    // show modal (bootstrap)
     const modalEl = document.getElementById('editModal');
     const modal = new bootstrap.Modal(modalEl);
     modal.show();
@@ -150,9 +150,28 @@ function deleteReservation(id) {
 }
 
 // Save edit button
-document.getElementById('saveEditBtn').addEventListener('click', function() {
+document.getElementById('saveEditBtn').addEventListener('click', function (e) {
+    e.preventDefault(); // 🔹 prevent form from submitting the default way
+
     const form = document.getElementById('editForm');
     const fd = new FormData(form);
+
+    // include the hidden ID field manually if not inside the form
+    const editId = document.getElementById('editId').value;
+    fd.append('id', editId);
+
+    // Build time_slot and attendance_type to match server expectations
+    const hh = document.getElementById('editHours').value || '';
+    const mm = document.getElementById('editMinutes').value || '';
+    const ampm = document.getElementById('editAmpm').value || '';
+    const timeSlot = `${hh}:${mm} ${ampm}`.trim();
+    fd.append('time_slot', timeSlot);
+
+    // server expects attendance_type; form radio uses name "attendance"
+    const attendanceEl = document.querySelector('#editForm input[name="attendance"]:checked');
+    const attendanceValue = attendanceEl ? attendanceEl.value : '';
+    fd.append('attendance_type', attendanceValue);
+
     fetch('../controls/update.php', {
         method: 'POST',
         body: fd
@@ -160,17 +179,22 @@ document.getElementById('saveEditBtn').addEventListener('click', function() {
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            alert(' ' + data.message);
+            alert('✅ ' + data.message);
+
+            // hide the modal
             const modalEl = document.getElementById('editModal');
             const modal = bootstrap.Modal.getInstance(modalEl);
             modal.hide();
+
+            // refresh your table
             fetchReservations();
         } else {
             alert('❌ Update failed: ' + data.message);
         }
     })
-    .catch(err => alert('❌ Error updating reservation: ' + err));
+    .catch(err => alert('Error updating reservation: ' + err));
 });
+
 
 // COUNTER
 function incrementGuests() {

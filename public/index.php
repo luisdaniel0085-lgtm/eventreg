@@ -33,7 +33,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label for="phone" class="form-label">Cellphone #:</label>
+                        <label for="phone" class="form-label">Cellphone Number:</label>
                         <input type="tel" class="form-control" id="phone" name="phone" required>
                     </div>
 
@@ -95,8 +95,8 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Submit</button>
-                        <button type="reset" class="btn btn-secondary">Reset</button>
+                        <button type="submit" class="btn btn-success">Submit</button>
+                        <button type="reset" class="btn btn-primary">Reset</button>
                     </div>
                 </form>
             </div>
@@ -133,6 +133,79 @@
         </div>
     </div>
 </div>
+
+<!-- MODAL -->
+<div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="editModalLabel">Edit Reservation</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form id="editForm">
+          <input type="hidden" id="editId" name="id">
+
+          <div class="mb-3">
+            <label for="editFullName" class="form-label">Full Name</label>
+            <input type="text" id="editFullName" name="full_name" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="editEmail" class="form-label">Email</label>
+            <input type="email" id="editEmail" name="email" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="editPhone" class="form-label">Phone</label>
+            <input type="text" id="editPhone" name="phone" class="form-control" required>
+          </div>
+
+          <div class="mb-3">
+            <label for="editReserveDate" class="form-label">Reservation Date</label>
+            <input type="date" id="editReserveDate" name="reserve_date" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Time Slot</label>
+            <div class="d-flex gap-2">
+                <select id="editHours" class="form-select w-auto"></select>
+                <span>:</span>
+                <select id="editMinutes" class="form-select w-auto">
+                <option value="00">00</option>
+                <option value="15">15</option>
+                <option value="30">30</option>
+                <option value="45">45</option>
+                </select>
+                <select id="editAmpm" class="form-select w-auto">
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+                </select>
+            </div>
+        </div>
+          <div class="mb-3">
+            <label for="editGuests" class="form-label">Number of Guests</label>
+            <input type="number" id="editGuests" name="guests" class="form-control" min="1" required>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Attendance Type</label>
+            <div>
+                <input type="radio" id="editInPerson" name="attendance" value="In-Person">
+                <label for="editInPerson">In-Person</label>
+                <input type="radio" id="editOnline" name="attendance" value="Online">
+                <label for="editOnline">Online</label>
+            </div>
+            </div>
+
+
+          <button type="button" id="saveEditBtn" class="btn btn-primary w-100">Save Changes</button>
+
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
 
 
     <script src="script.js"></script>
