@@ -12,7 +12,7 @@
 <body>
 
 <header>
-    <h1 class="fw-bold">EVENT REGISTRATION FORM</h1>
+    <h1 class="fw-bold">EVENTS REGISTRATION FORM</h1>
 </header>
     <div class="container py-5">
         <div class="row justify-content-center">
