@@ -11,6 +11,8 @@
 </head>
 <body>
     <div class="container py-5">
+        <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
         <!-- Header -->
         <div class="text-center mb-4">
             <h1 class="fw-bold">EVENT REGISTRATION<br>FORM</h1>
@@ -93,84 +95,47 @@
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary">Book</button>
+                        <button type="submit" class="btn btn-primary">Submit</button>
                         <button type="reset" class="btn btn-secondary">Reset</button>
                     </div>
                 </form>
             </div>
+            </div>
+            </div>
         </div>
 
-        <!-- Reservation Table -->
-        <div class="card shadow-sm">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h2 class="mb-0">Reservation List</h2>
-                <div class="d-flex gap-2">
-                    <button type="button" class="btn btn-danger">Delete</button>
-                    <button type="button" class="btn btn-primary">Edit</button>
-                </div>
-            </div>
-            <div class="card-body p-0">
-                <table id="reservationTable" class="table table-striped mb-0">
-                    <thead class="table-dark">
-                        <tr>
-                            <th>Full Name</th>
-                            <th>Email</th>
-                            <th>Contact Number</th>
-                            <th>Registration Date</th>
-                            <th>Reservation Date</th>
-                            <th>Time</th>
-                            <th>Number of Guests</th>
-                            <th>Attendance Type</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <!-- Data from fetch.php will load here -->
-                    </tbody>
-                </table>
-            </div>
+</div> <!-- closes container for the form -->
+
+<div class="table-container-fluid px-4">
+    <div class="card shadow-sm">
+        <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="text-center">Reservation List</h2>
+        </div>
+        <div class="card-body p-0">
+            <table id="reservationTable" class="table table-striped w-90 text-center">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Contact Number</th>
+                        <th>Registration Date</th>
+                        <th>Reservation Date</th>
+                        <th>Time</th>
+                        <th>Number of Guests</th>
+                        <th>Attendance Type</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <!-- Data here -->
+                </tbody>
+            </table>
         </div>
     </div>
+</div>
 
-    <!-- <script src="script.js"></script> -->
-     <script type="text/javascript">
-document.addEventListener('DOMContentLoaded', fetchReservations);
 
-function fetchReservations() {
-    fetch('../controls/fetch.php')
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                const tbody = document.querySelector('#reservationTable tbody');
-                tbody.innerHTML = '';
-
-                if (data.data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="8" class="text-center">No reservations found.</td></tr>';
-                    return;
-                }
-
-                data.data.forEach(res => {
-                    const row = `
-                        <tr>
-                            <td>${res.full_name}</td>
-                            <td>${res.email}</td>
-                            <td>${res.phone}</td>
-                            <td>${res.reg_date}</td>
-                            <td>${res.reserve_date}</td>
-                            <td>${res.time_slot}</td>
-                            <td>${res.guests}</td>
-                            <td>${res.attendance_type}</td>
-                        </tr>
-                    `;
-                    tbody.innerHTML += row;
-                });
-            } else {
-                console.error('Fetch error:', data.message);
-            }
-        })
-        .catch(err => console.error('Error fetching data:', err));
-}
-
-     </script>
+    <script src="script.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 </body>
 </html>

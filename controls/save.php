@@ -39,22 +39,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     );
 
     if ($stmt->execute()) {
-    echo json_encode([
-        'success' => true,
-        'message' => 'Reservation saved successfully!',
-        'redirect' => '../public/index.php'
-    ]);
+    echo "<script>
+        alert('Reservation saved successfully!');
+        window.location.href = '../public/index.php';
+    </script>";
+    exit();
 } else {
-    echo json_encode([
-        'success' => false,
-        'message' => 'Database error: ' . $stmt->error
-    ]);
+    die('Execute failed: ' . $stmt->error);
 }
+
 
     $stmt->close();
     $conn->close();
-
-} else {
-    echo "Invalid request method.";
-}
-?>
+}   

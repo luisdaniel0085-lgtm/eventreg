@@ -9,24 +9,39 @@ function fetchReservations() {
                 tbody.innerHTML = '';
 
                 if (data.data.length === 0) {
-                    tbody.innerHTML = '<tr><td colspan="8" class="text-center">No reservations found.</td></tr>';
+                    tbody.innerHTML = '<tr><td colspan="9" class="text-center">No reservations found.</td></tr>';
                     return;
                 }
 
                 data.data.forEach(res => {
-                    const row = `
-                        <tr>
-                            <td>${res.full_name}</td>
-                            <td>${res.email}</td>
-                            <td>${res.phone}</td>
-                            <td>${res.reg_date}</td>
-                            <td>${res.reserve_date}</td>
-                            <td>${res.time_slot}</td>
-                            <td>${res.guests}</td>
-                            <td>${res.attendance_type}</td>
-                        </tr>
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${escapeHtml(res.full_name)}</td>
+                        <td>${escapeHtml(res.email)}</td>
+                        <td>${escapeHtml(res.phone)}</td>
+                        <td>${escapeHtml(res.reg_date)}</td>
+                        <td>${escapeHtml(res.reserve_date)}</td>
+                        <td>${escapeHtml(res.time_slot)}</td>
+                        <td>${escapeHtml(res.guests)}</td>
+                        <td>${escapeHtml(res.attendance_type)}</td>
+                        <td>
+                          <div class="d-flex gap-2">
+                            <button class="btn btn-sm btn-primary btn-edit" 
+                              data-id="${res.id}"
+                              data-full_name="${escapeAttr(res.full_name)}"
+                              data-email="${escapeAttr(res.email)}"
+                              data-phone="${escapeAttr(res.phone)}"
+                              data-reserve_date="${escapeAttr(res.reserve_date)}"
+                              data-time_slot="${escapeAttr(res.time_slot)}"
+                              data-guests="${escapeAttr(res.guests)}"
+                              data-attendance_type="${escapeAttr(res.attendance_type)}"
+                            >Edit</button>
+
+                            <button class="btn btn-sm btn-danger btn-delete" data-id="${res.id}">Delete</button>
+                          </div>
+                        </td>
                     `;
-                    tbody.innerHTML += row;
+                    tbody.appendChild(row);
                 });
             } else {
                 console.error('Fetch error:', data.message);
@@ -34,6 +49,128 @@ function fetchReservations() {
         })
         .catch(err => console.error('Error fetching data:', err));
 }
+
+function escapeHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
+function escapeAttr(str) {
+    return escapeHtml(str).replace(/"/g, '&quot;');
+}
+
+document.addEventListener('click', function(e) {
+    const editBtn = e.target.closest('.btn-edit');
+    const delBtn = e.target.closest('.btn-delete');
+
+    if (editBtn) {
+        openEditModal(editBtn.dataset);
+    }
+
+    if (delBtn) {
+        const id = delBtn.dataset.id;
+        if (confirm('Are you sure you want to delete this reservation?')) {
+            deleteReservation(id);
+        }
+    }
+});
+
+function openEditModal(dataset) {
+    // populate hours dropdown if empty
+    populateHourOptions();
+
+    document.getElementById('editId').value = dataset.id || '';
+    document.getElementById('editFullName').value = dataset.full_name || '';
+    document.getElementById('editEmail').value = dataset.email || '';
+    document.getElementById('editPhone').value = dataset.phone || '';
+
+    if (dataset.reserve_date) {
+        document.getElementById('editReserveDate').value = dataset.reserve_date;
+    }
+
+    // parse time_slot which is expected like "hh:mm AM"
+    if (dataset.time_slot) {
+        const parts = dataset.time_slot.split(' ');
+        const time = parts[0] || '';
+        const ampm = parts[1] || '';
+        const [hh, mm] = time.split(':');
+        if (hh) document.getElementById('editHours').value = hh;
+        if (mm) document.getElementById('editMinutes').value = mm;
+        if (ampm) document.getElementById('editAmpm').value = ampm;
+    }
+
+    document.getElementById('editGuests').value = dataset.guests || 1;
+    if (dataset.attendance_type === 'Online') {
+        document.getElementById('editOnline').checked = true;
+    } else {
+        document.getElementById('editInPerson').checked = true;
+    }
+
+    // show modal (bootstrap)
+    const modalEl = document.getElementById('editModal');
+    const modal = new bootstrap.Modal(modalEl);
+    modal.show();
+}
+
+function populateHourOptions() {
+    const sel = document.getElementById('editHours');
+    if (sel.options.length > 0) return; // already populated
+    for (let i = 1; i <= 12; i++) {
+        const val = String(i).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        sel.appendChild(opt);
+    }
+}
+
+function deleteReservation(id) {
+    fetch('../controls/delete.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: 'id=' + encodeURIComponent(id)
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            alert(' ' + data.message);
+            fetchReservations();
+        } else {
+            alert('Delete failed: ' + data.message);
+        }
+    })
+    .catch(err => {
+        alert('Error deleting reservation: ' + err);
+    });
+}
+
+// Save edit button
+document.getElementById('saveEditBtn').addEventListener('click', function() {
+    const form = document.getElementById('editForm');
+    const fd = new FormData(form);
+    fetch('../controls/update.php', {
+        method: 'POST',
+        body: fd
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            alert(' ' + data.message);
+            const modalEl = document.getElementById('editModal');
+            const modal = bootstrap.Modal.getInstance(modalEl);
+            modal.hide();
+            fetchReservations();
+        } else {
+            alert('❌ Update failed: ' + data.message);
+        }
+    })
+    .catch(err => alert('❌ Error updating reservation: ' + err));
+});
 
 // COUNTER
 function incrementGuests() {
@@ -96,5 +233,5 @@ document.getElementById('registrationForm').addEventListener('submit', function(
 
 window.onload = function() {
     setTodayDate();
-    fetchReservations(); // ✅ Correct function name
+    fetchReservations(); 
 };
