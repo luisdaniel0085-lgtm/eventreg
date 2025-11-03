@@ -77,7 +77,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Number of Guests:</label>
+                        <label class="form-label">Numbers of Guests:</label>
                         <div class="input-group w-auto">
                             <button type="button" class="btn btn-outline-secondary" onclick="decrementGuests()">-</button>
                             <input type="number" class="form-control text-center" id="guests" name="guests" value="1" min="1">
