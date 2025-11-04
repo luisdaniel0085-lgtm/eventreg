@@ -1,0 +1,5 @@
+Add features:
+    1. No duplicating of reservation based on reservation date and preffered time slot
+    2. can reserve for 2 or more  slot in one registration/ open time slot 
+
+Make the UI better
