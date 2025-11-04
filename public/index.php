@@ -12,16 +12,14 @@
 <body>
 
 <header>
-    <h1 class="fw-bold">EVENTS REGISTRATION FORM</h1>
+    <h1 class="fw-bold">EVENT REGISTRATION FORM</h1>
 </header>
     <div class="container py-5">
         <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
         <div class="text-center mb-4">
-
         </div>
 
-        <!-- Form Section -->
         <div class="card shadow-sm mb-5">
             <div class="card-body">
                 <form id="registrationForm" method="POST" action="../controls/save.php">
@@ -77,7 +75,7 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Numbers of Guests:</label>
+                        <label class="form-label">Number of Guests:</label>
                         <div class="input-group w-auto">
                             <button type="button" class="btn btn-outline-secondary" onclick="decrementGuests()">-</button>
                             <input type="number" class="form-control text-center" id="guests" name="guests" value="1" min="1">
@@ -106,8 +104,7 @@
             </div>
             </div>
         </div>
-
-</div> <!-- closes container for the form -->
+    </div>
 
 <div class="table-container-fluid px-4">
     <div class="card shadow-sm">
@@ -130,14 +127,13 @@
                     </tr>
                 </thead>
                 <tbody>
-                    <!-- Data here -->
+                
                 </tbody>
             </table>
         </div>
     </div>
 </div>
 
-<!-- MODAL -->
 <div class="modal fade" id="editModal" tabindex="-1" aria-labelledby="editModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered">
     <div class="modal-content">

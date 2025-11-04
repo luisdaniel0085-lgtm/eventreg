@@ -45,7 +45,7 @@ h1::after {
 }
 
 .form-label {
-    color: #ffffff !important;
+    color: black !important;
     font-weight: 400 !important;
     font-size: 0.7rem !important;
     margin-bottom: 0.5rem !important;
@@ -123,7 +123,6 @@ h1::after {
     background-color: rgba(23, 162, 184, 0.05) !important;
 }
 
-/* Modal Styling */
 .modal-content {
     border: none !important;
 }

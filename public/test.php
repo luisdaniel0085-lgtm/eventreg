@@ -5,8 +5,8 @@ $db = new Db();
 $conn = $db->connect();
 
 if ($conn) {
-    echo "✅ Connected successfully!";
+    echo "Connected successfully!";
 } else {
-    echo "❌ Connection failed!";
+    echo "Connection failed!";
 }
 ?>
