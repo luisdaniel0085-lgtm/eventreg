@@ -111,9 +111,6 @@ function openEditModal(dataset) {
         } else {
             document.getElementById('editInPerson').checked = true;
         }
-
-    const modalEl = document.getElementById('editModal');
-    const modal = new bootstrap.Modal(modalEl);
     modal.show();
 }
 
@@ -191,7 +188,7 @@ document.getElementById('saveEditBtn').addEventListener('click', function (e) {
             }
             
             // Function to clean up backdrop and restore scrolling
-            const cleanupModal = () => {
+             const cleanupModal = () => {
                 const backdrop = document.querySelector('.modal-backdrop');
                 if (backdrop) {
                     backdrop.remove();
@@ -208,11 +205,13 @@ document.getElementById('saveEditBtn').addEventListener('click', function (e) {
             
             // Hide the modal
             modal.hide();
-            
             // Fallback cleanup in case event doesn't fire
             setTimeout(cleanupModal, 350);
-
+ 
             // refresh your table
+
+
+            
             fetchReservations();
         } else {
             alert('Update failed: ' + data.message);
