@@ -179,17 +179,43 @@ document.getElementById('saveEditBtn').addEventListener('click', function (e) {
     .then(r => r.json())
     .then(data => {
         if (data.success) {
-            alert('✅ ' + data.message);
+            alert(data.message);
 
-            // hide the modal
+            // hide the modal and remove backdrop
             const modalEl = document.getElementById('editModal');
-            const modal = bootstrap.Modal.getInstance(modalEl);
+            let modal = bootstrap.Modal.getInstance(modalEl);
+            
+            // If no instance exists, create one
+            if (!modal) {
+                modal = new bootstrap.Modal(modalEl);
+            }
+            
+            // Function to clean up backdrop and restore scrolling
+            const cleanupModal = () => {
+                const backdrop = document.querySelector('.modal-backdrop');
+                if (backdrop) {
+                    backdrop.remove();
+                }
+                // Remove modal-open class from body
+                document.body.classList.remove('modal-open');
+                // Remove inline styles to restore default scrolling
+                document.body.style.removeProperty('overflow');
+                document.body.style.removeProperty('padding-right');
+            };
+            
+            // Listen for modal hidden event to ensure cleanup after animation
+            modalEl.addEventListener('hidden.bs.modal', cleanupModal, { once: true });
+            
+            // Hide the modal
             modal.hide();
+            
+            // Fallback cleanup in case event doesn't fire
+            setTimeout(cleanupModal, 350);
 
             // refresh your table
             fetchReservations();
         } else {
-            alert('❌ Update failed: ' + data.message);
+            alert('Update failed: ' + data.message);
         }
     })
     .catch(err => alert('Error updating reservation: ' + err));

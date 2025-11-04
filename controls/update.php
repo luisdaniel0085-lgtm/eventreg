@@ -15,28 +15,32 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $guests = isset($_POST['guests']) ? intval($_POST['guests']) : 1;
     $attendance_type = isset($_POST['attendance_type']) ? trim($_POST['attendance_type']) : '';
 
-    if ($id > 0) {
-        $stmt = $conn->prepare(
-            "UPDATE reservations SET full_name = ?, email = ?, phone = ?, reserve_date = ?, time_slot = ?, guests = ?, attendance_type = ? WHERE id = ?"
-        );
+if ($id > 0) {
+    $stmt = $conn->prepare(
+        "UPDATE reservations SET full_name = ?, email = ?, phone = ?, reserve_date = ?, time_slot = ?, guests = ?, attendance_type = ? WHERE id = ?"
+    );
 
-        if (!$stmt) {
-            $response = ['success' => false, 'message' => 'Prepare failed: ' . $conn->error];
-            echo json_encode($response);
-            exit;
-        }
-
-        // types: s s s s s i s i  (guests=int, id=int)
-        $stmt->bind_param('sssssisi', $full_name, $email, $phone, $reserve_date, $time_slot, $guests, $attendance_type, $id);
-
-        if ($stmt->execute()) {
-            $response = ['success' => true, 'message' => 'Reservation updated successfully!'];
-        } else {
-            $response = ['success' => false, 'message' => 'Database update failed: ' . $stmt->error];
-        }
-    } else {
-        $response = ['success' => false, 'message' => 'Missing or invalid ID.'];
+    if (!$stmt) {
+        $response = ['success' => false, 'message' => 'Prepare failed: ' . $conn->error];
+        echo json_encode($response);
+        exit;
     }
+
+    // types: s s s s s i s i  (guests=int, id=int)
+    $stmt->bind_param('sssssisi', $full_name, $email, $phone, $reserve_date, $time_slot, $guests, $attendance_type, $id);
+
+    if ($stmt->execute()) {
+        $response = ['success' => true, 'message' => 'Reservation updated successfully!'];
+    } else {
+        $response = ['success' => false, 'message' => 'Database update failed: ' . $stmt->error];
+    }
+    
+    $stmt->close();
+} else {
+    $response = ['success' => false, 'message' => 'Missing or invalid ID.'];
+}
+} else {
+    $response = ['success' => false, 'message' => 'Invalid request method.'];
 }
 
 echo json_encode($response);
