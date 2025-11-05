@@ -43,13 +43,38 @@
                         <input type="text" class="form-control" id="date" name="date" value="<?php echo date('Y-m-d'); ?>" readonly>
                     </div>
 
-                    <div class="mb-3">
-                        <label for="reserveDate" class="form-label">Reservation Date:</label>
-                        <input type="date" class="form-control" id="reserveDate" name="reserveDate" required>
+                    <div class="mb-3 position-relative">
+                        <label for="reserveDateDisplay" class="form-label">Reservation Date</label>
+
+                        <!-- Visible, readonly display for selected range -->
+                        <div class="input-group">
+                            <input type="text" id="reserveDateDisplay" class="form-control" placeholder="Select check-in and check-out" aria-label="Reservation date range" readonly>
+                            <button class="btn btn-outline-secondary" id="clearRangeBtn" type="button" title="Clear dates">Clear</button>
+                        </div>
+
+                        <!-- Hidden fields: start, end, and legacy single reserveDate (backwards compatibility) -->
+                        <input type="hidden" id="reserveDateStart" name="reserveDateStart">
+                        <input type="hidden" id="reserveDateEnd" name="reserveDateEnd">
+                        <input type="hidden" id="reserveDate" name="reserveDate">
+
+                        <!-- Date picker popup (built with Bootstrap classes) -->
+                        <div id="datePickerPopup" class="card shadow-sm p-2 mt-2 d-none" style="width:320px;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <div>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary me-1" id="prevMonthBtn" aria-label="Previous month">&lt;</button>
+                                    <button type="button" class="btn btn-sm btn-outline-secondary" id="nextMonthBtn" aria-label="Next month">&gt;</button>
+                                </div>
+                                <div id="monthLabel" class="fw-medium"></div>
+                                <div></div>
+                            </div>
+                            <div id="calendarGrid" class="table-responsive">
+                                <!-- Calendar table injected by script.js -->
+                            </div>
+                        </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Preferred Time Slot:</label>
+                        <label class="form-label">Preferred Time Start:</label>
                         <div class="d-flex gap-2">
                             <select class="form-select w-auto" id="hours" name="hours">
                                 <?php for($i=1;$i<=12;$i++): 
@@ -75,6 +100,32 @@
                     </div>
 
                     <div class="mb-3">
+                        <label class="form-label">Check Out Time:</label>
+                        <div class="d-flex gap-2">
+                            <select class="form-select w-auto" id="checkoutHours" name="checkoutHours">
+                                <?php for($i=1;$i<=12;$i++): 
+                                    $val = str_pad($i,2,"0",STR_PAD_LEFT);
+                                    $selected = $val=="12"?"selected":"";
+                                ?>
+                                <option value="<?= $val ?>" <?= $selected ?>><?= $val ?></option>
+                                <?php endfor; ?>
+                            </select>
+                            <span class="align-self-center">:</span>
+                            <select class="form-select w-auto" id="checkoutMinutes" name="checkoutMinutes">
+                                <option value="00" selected>00</option>
+                                <option value="15">15</option>
+                                <option value="30">30</option>
+                                <option value="45">45</option>
+                            </select>
+                            <span class="align-self-center">:</span>
+                            <select class="form-select w-auto" id="checkoutAmpm" name="checkoutAmpm">
+                                <option value="AM">AM</option>
+                                <option value="PM" selected>PM</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
                         <label class="form-label">Number of Guests:</label>
                         <div class="input-group w-auto">
                             <button type="button" class="btn btn-outline-secondary" onclick="decrementGuests()">-</button>
@@ -83,21 +134,11 @@
                         </div>
                     </div>
 
-                    <div class="mb-4">
-                        <label class="form-label">Attendance Type:</label>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="inPerson" name="attendance" value="In-Person" checked>
-                            <label class="form-check-label" for="inPerson">In-Person</label>
-                        </div>
-                        <div class="form-check">
-                            <input type="radio" class="form-check-input" id="online" name="attendance" value="Online">
-                            <label class="form-check-label" for="online">Online</label>
-                        </div>
-                    </div>
+                    <!-- Attendance type removed (column dropped) -->
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-success">Submit</button>
-                        <button type="reset" class="btn btn-primary">Reset</button>
+                        <button type="submit" class="btn btn-primary btn-lg">Submit</button>
+                        <button type="reset" class="btn btn-secondary">Reset</button>
                     </div>
                 </form>
             </div>
@@ -120,9 +161,9 @@
                         <th>Contact Number</th>
                         <th>Registration Date</th>
                         <th>Reservation Date</th>
-                        <th>Time</th>
+                        <th>Preferred Time Start</th>
+                        <th>Check Out Time</th>
                         <th>Number of Guests</th>
-                        <th>Attendance Type</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -144,6 +185,8 @@
       <div class="modal-body">
         <form id="editForm">
           <input type="hidden" id="editId" name="id">
+                    <input type="hidden" id="editReserveDateStart" name="reserveDateStart">
+                    <input type="hidden" id="editReserveDateEnd" name="reserveDateEnd">
 
           <div class="mb-3">
             <label for="editFullName" class="form-label">Full Name</label>
@@ -160,12 +203,27 @@
             <input type="text" id="editPhone" name="phone" class="form-control" required>
           </div>
 
+                    <div class="mb-3 position-relative">
+                        <label for="editReserveDateDisplay" class="form-label">Reservation Date</label>
+                        <div class="input-group">
+                                <input type="text" id="editReserveDateDisplay" class="form-control" placeholder="Select check-in and check-out" aria-label="Edit reservation date range" readonly>
+                                <button class="btn btn-outline-secondary" id="editClearRangeBtn" type="button" title="Clear dates">Clear</button>
+                        </div>
+                        <!-- existing hidden fields editReserveDateStart/editReserveDateEnd will be used -->
+                        <div id="editDatePickerPopup" class="card shadow-sm p-2 mt-2 d-none" style="width:320px;">
+                                <div class="d-flex justify-content-between align-items-center mb-2">
+                                        <div>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary me-1" id="editPrevMonthBtn" aria-label="Previous month">&lt;</button>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary" id="editNextMonthBtn" aria-label="Next month">&gt;</button>
+                                        </div>
+                                        <div id="editMonthLabel" class="fw-medium"></div>
+                                        <div></div>
+                                </div>
+                                <div id="editCalendarGrid" class="table-responsive"></div>
+                        </div>
+                    </div>
           <div class="mb-3">
-            <label for="editReserveDate" class="form-label">Reservation Date</label>
-            <input type="date" id="editReserveDate" name="reserve_date" class="form-control" required>
-          </div>
-          <div class="mb-3">
-            <label class="form-label">Time Slot</label>
+            <label class="form-label">Preferred Time Start</label>
             <div class="d-flex gap-2">
                 <select id="editHours" class="form-select w-auto"></select>
                 <span>:</span>
@@ -182,32 +240,39 @@
             </div>
         </div>
           <div class="mb-3">
+            <label class="form-label">Check Out Time</label>
+            <div class="d-flex gap-2">
+                <select id="editCheckoutHours" class="form-select w-auto"></select>
+                <span>:</span>
+                <select id="editCheckoutMinutes" class="form-select w-auto">
+                <option value="00">00</option>
+                <option value="15">15</option>
+                <option value="30">30</option>
+                <option value="45">45</option>
+                </select>
+                <select id="editCheckoutAmpm" class="form-select w-auto">
+                <option value="AM">AM</option>
+                <option value="PM">PM</option>
+                </select>
+            </div>
+        </div>
+          <div class="mb-3">
             <label for="editGuests" class="form-label">Number of Guests</label>
             <input type="number" id="editGuests" name="guests" class="form-control" min="1" required>
           </div>
 
-          <div class="mb-3">
-            <label class="form-label">Attendance Type</label>
-            <div>
-                <input type="radio" id="editInPerson" name="attendance" value="In-Person">
-                <label for="editInPerson">In-Person</label>
-                <input type="radio" id="editOnline" name="attendance" value="Online">
-                <label for="editOnline">Online</label>
-            </div>
-            </div>
+                    <!-- Attendance type removed (column dropped) -->
 
 
           <button type="button" id="saveEditBtn" class="btn btn-primary w-100">Save Changes</button>
 
         </form>
-      </div>
     </div>
-  </div>
+    </div>
 </div>
-
 </div>
-
+</div>
     <script src="script.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
 </body>
 </html>

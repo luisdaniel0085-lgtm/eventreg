@@ -10,35 +10,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $full_name = isset($_POST['full_name']) ? trim($_POST['full_name']) : '';
     $email = isset($_POST['email']) ? trim($_POST['email']) : '';
     $phone = isset($_POST['phone']) ? trim($_POST['phone']) : '';
-    $reserve_date = isset($_POST['reserve_date']) ? trim($_POST['reserve_date']) : '';
-    $time_slot = isset($_POST['time_slot']) ? trim($_POST['time_slot']) : '';
+    // accept either range start/end or a single reserve_date (backwards compatibility)
+    $reserve_date_start = isset($_POST['reserveDateStart']) ? trim($_POST['reserveDateStart']) : (isset($_POST['reserve_date']) ? trim($_POST['reserve_date']) : '');
+    $reserve_date_end = isset($_POST['reserveDateEnd']) ? trim($_POST['reserveDateEnd']) : (isset($_POST['reserve_date']) ? trim($_POST['reserve_date']) : '');
+    $preferred_time_start = isset($_POST['preferred_time_start']) ? trim($_POST['preferred_time_start']) : '';
+    $checkout_time = isset($_POST['checkout_time']) ? trim($_POST['checkout_time']) : '';
     $guests = isset($_POST['guests']) ? intval($_POST['guests']) : 1;
-    $attendance_type = isset($_POST['attendance_type']) ? trim($_POST['attendance_type']) : '';
 
-if ($id > 0) {
-    $stmt = $conn->prepare(
-        "UPDATE reservations SET full_name = ?, email = ?, phone = ?, reserve_date = ?, time_slot = ?, guests = ?, attendance_type = ? WHERE id = ?"
-    );
+    if ($id > 0) {
+        $stmt = $conn->prepare(
+            "UPDATE reservations SET full_name = ?, email = ?, phone = ?, reserve_date_start = ?, reserve_date_end = ?, preferred_time_start = ?, checkout_time = ?, guests = ? WHERE id = ?"
+        );
 
-    if (!$stmt) {
-        $response = ['success' => false, 'message' => 'Prepare failed: ' . $conn->error];
-        echo json_encode($response);
-        exit;
-    }
+        if (!$stmt) {
+            $response = ['success' => false, 'message' => 'Prepare failed: ' . $conn->error];
+            echo json_encode($response);
+            exit;
+        }
 
-    // types: s s s s s i s i  (guests=int, id=int)
-    $stmt->bind_param('sssssisi', $full_name, $email, $phone, $reserve_date, $time_slot, $guests, $attendance_type, $id);
+        // types: 7 strings then 2 integers (guests, id)
+        $stmt->bind_param('sssssssii', $full_name, $email, $phone, $reserve_date_start, $reserve_date_end, $preferred_time_start, $checkout_time, $guests, $id);
 
-    if ($stmt->execute()) {
-        $response = ['success' => true, 'message' => 'Reservation updated successfully!'];
+        if ($stmt->execute()) {
+            $response = ['success' => true, 'message' => 'Reservation updated successfully!'];
+        } else {
+            $response = ['success' => false, 'message' => 'Database update failed: ' . $stmt->error];
+        }
+
+        $stmt->close();
     } else {
-        $response = ['success' => false, 'message' => 'Database update failed: ' . $stmt->error];
+        $response = ['success' => false, 'message' => 'Missing or invalid ID.'];
     }
-    
-    $stmt->close();
-} else {
-    $response = ['success' => false, 'message' => 'Missing or invalid ID.'];
-}
 } else {
     $response = ['success' => false, 'message' => 'Invalid request method.'];
 }

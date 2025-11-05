@@ -9,7 +9,7 @@ class Reservation {
     public $guests;
     public $attendanceType;
 
-    public function __construct($fullName, $email, $phone, $regDate, $reserveDate, $timeSlot, $guests, $attendanceType) {
+    public function __construct($fullName, $email, $phone, $regDate, $reserveDate, $timeSlot, $guests) {
         $this->fullName = $fullName;
         $this->email = $email;
         $this->phone = $phone;
@@ -17,7 +17,6 @@ class Reservation {
         $this->reserveDate = $reserveDate;
         $this->timeSlot = $timeSlot;
         $this->guests = $guests;
-        $this->attendanceType = $attendanceType;
     }
 }
 ?>

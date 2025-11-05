@@ -6,18 +6,20 @@ class ReservationController extends Db {
 
     public function addReservation(reservation $reservation) {
         $conn = $this->connect();
+        // Insert now expects reserve_date_start and reserve_date_end instead of single reserve_date and attendance_type
         $stmt = $conn->prepare("INSERT INTO reservations 
-            (full_name, email, phone, reg_date, reserve_date, time_slot, guests, attendance_type)
+            (full_name, email, phone, reg_date, reserve_date_start, reserve_date_end, time_slot, guests)
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-        $stmt->bind_param("ssssssis",
+        $stmt->bind_param("sssssssi",
             $reservation->fullName,
             $reservation->email,
             $reservation->phone,
             $reservation->regDate,
+            // if reservation object only has reserveDate, write it to both start and end
+            $reservation->reserveDate,
             $reservation->reserveDate,
             $reservation->timeSlot,
-            $reservation->guests,
-            $reservation->attendanceType
+            $reservation->guests
         );
 
         return $stmt->execute();
