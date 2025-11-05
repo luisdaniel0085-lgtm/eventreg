@@ -1,100 +1,14 @@
-// Initialize page when DOM is ready
-document.addEventListener('DOMContentLoaded', function() {
-    console.log('Initializing...');
-    
-    // Initialize the view toggles first
-    initializeViewToggles();
-    
-    // Only set today's date if we're showing the form (has the date field)
-    const formContainer = document.getElementById('reservationFormContainer');
-    if (formContainer && formContainer.style.display !== 'none') {
-        setTodayDate();
-    }
-    
-    // Always fetch reservations in background
-    fetchReservations();
-});
-
-// View toggle functionality
-function initializeViewToggles() {
-    console.log('Setting up view toggles...');
-    
-    // Get all required elements
-    const formBtn = document.getElementById('showFormBtn');
-    const tableBtn = document.getElementById('showTableBtn');
-    const formView = document.getElementById('reservationFormContainer');
-    const tableView = document.getElementById('reservationTableContainer');
-    
-    // Verify all elements exist
-    if (!formBtn || !tableBtn || !formView || !tableView) {
-        console.error('Missing required elements for view toggle:', {
-            formBtn: !!formBtn,
-            tableBtn: !!tableBtn,
-            formView: !!formView,
-            tableView: !!tableView
-        });
-        return;
-    }
-    
-    console.log('Found all required elements, setting up click handlers');
-    
-    // Helper to toggle visibility
-    function toggleViews(showForm) {
-        console.log(showForm ? 'Showing form view' : 'Showing table view');
-        
-            // Toggle form visibility
-            if (showForm) {
-                formView.style.display = 'block';
-                tableView.style.display = 'none';
-            } else {
-                formView.style.display = 'none';
-                tableView.style.display = 'block';
-                console.log('Table container:', tableView);
-                console.log('Table display:', tableView.style.display);
-            }
-        
-        // Update button states
-        formBtn.className = showForm 
-            ? 'btn btn-primary d-flex align-items-center' 
-            : 'btn btn-outline-secondary d-flex align-items-center';
-        tableBtn.className = showForm 
-            ? 'btn btn-outline-secondary d-flex align-items-center' 
-            : 'btn btn-primary d-flex align-items-center';
-        
-        // Additional actions
-        if (showForm) {
-            setTodayDate();
-        } else {
-            fetchReservations();
-            // Ensure table is visible
-            tableView.style.opacity = '1';
-            tableView.style.visibility = 'visible';
-        }
-    }
-    
-    // Set up click handlers
-    formBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        console.log('Form button clicked');
-        toggleViews(true);
-    });
-    
-    tableBtn.addEventListener('click', function(e) {
-        e.preventDefault();
-        console.log('Table button clicked');
-        toggleViews(false);
-    });
-    
-    // Set initial view (show form, hide table)
-    console.log('Setting initial view');
-    toggleViews(true);
-}
+document.addEventListener('DOMContentLoaded', fetchReservations);
 
 function fetchReservations() {
     fetch('../controls/fetch.php')
         .then(response => response.json())
         .then(data => {
             if (data.success) {
+                // Update total reservations count
+                const total = data.data ? data.data.length : 0;
+                document.getElementById('totalReservations').textContent = `Total Reservation/s: ${total}`;
+
                 const tbody = document.querySelector('#reservationTable tbody');
                 tbody.innerHTML = '';
 
@@ -757,13 +671,31 @@ document.getElementById('saveEditBtn').addEventListener('click', function (e) {
     .catch(err => alert('Error updating reservation: ' + err));
 });
 
-function setTodayDate() {
-    const dateField = document.getElementById('date');
-    if (dateField) {
-        const today = new Date();
-        const formattedDate = today.toISOString().split('T')[0];
-        dateField.value = formattedDate;
+
+// COUNTER
+function incrementGuests() {
+    const guestInput = document.getElementById('guests');
+    guestInput.value = parseInt(guestInput.value) + 1;
+}
+
+function decrementGuests() {
+    const guestInput = document.getElementById('guests');
+    if (parseInt(guestInput.value) > 1) {
+        guestInput.value = parseInt(guestInput.value) - 1;
     }
+}
+
+document.getElementById('guests').addEventListener('input', function() {
+    let value = parseInt(this.value);
+    if (isNaN(value) || value < 1) {
+        this.value = 1;
+    }
+});
+
+function setTodayDate() {
+    const today = new Date();
+    const formattedDate = today.toISOString().split('T')[0];
+    document.getElementById('date').value = formattedDate;
 }
 
 document.getElementById('registrationForm').addEventListener('submit', function(e) {
@@ -808,54 +740,59 @@ document.getElementById('registrationForm').addEventListener('submit', function(
     });
 });
 
+window.onload = function() {
+    setTodayDate();
+    fetchReservations(); 
+};
+
+
 // Toggle between form view and table view
 function showFormView() {
-    console.log('Showing form view');
-    document.getElementById('reservationFormContainer').style.display = 'block';
-    document.getElementById('reservationTableContainer').style.display = 'none';
-    
-    // Update button states
-    document.getElementById('showFormBtn').className = 'btn btn-primary d-flex align-items-center';
-    document.getElementById('showTableBtn').className = 'btn btn-outline-secondary d-flex align-items-center';
+    const formContainer = document.getElementById('reservationFormContainer');
+    const tableContainer = document.getElementById('reservationTableContainer');
+    const showFormBtn = document.getElementById('showFormBtn');
+    const showTableBtn = document.getElementById('showTableBtn');
+    if (formContainer) formContainer.classList.remove('d-none');
+    if (tableContainer) tableContainer.classList.add('d-none');
+    if (showFormBtn) {
+        showFormBtn.classList.remove('btn-outline-secondary');
+        showFormBtn.classList.add('btn-primary');
+    }
+    if (showTableBtn) {
+        showTableBtn.classList.remove('btn-primary');
+        showTableBtn.classList.add('btn-outline-secondary');
+    }
 }
 
 function showTableView() {
-    console.log('Showing table view');
-    document.getElementById('reservationFormContainer').style.display = 'none';
-    document.getElementById('reservationTableContainer').style.display = 'block';
-    
-    // Update button states
-    document.getElementById('showFormBtn').className = 'btn btn-outline-secondary d-flex align-items-center';
-    document.getElementById('showTableBtn').className = 'btn btn-primary d-flex align-items-center';
+    const formContainer = document.getElementById('reservationFormContainer');
+    const tableContainer = document.getElementById('reservationTableContainer');
+    const showFormBtn = document.getElementById('showFormBtn');
+    const showTableBtn = document.getElementById('showTableBtn');
+    if (formContainer) formContainer.classList.add('d-none');
+    if (tableContainer) tableContainer.classList.remove('d-none');
+    if (showFormBtn) {
+        showFormBtn.classList.remove('btn-primary');
+        showFormBtn.classList.add('btn-outline-secondary');
+    }
+    if (showTableBtn) {
+        showTableBtn.classList.remove('btn-outline-secondary');
+        showTableBtn.classList.add('btn-primary');
+    }
 }
 
-// Make sure to set up event handlers after DOM is ready
 document.addEventListener('DOMContentLoaded', function() {
-    console.log('DOM Content Loaded');
-    
-    // Initial setup
-    setTodayDate();
-    fetchReservations();
-
-    // Wire up view toggle buttons with direct click handlers
-    document.querySelector('#showFormBtn').onclick = function(e) {
-        e.preventDefault();
-        console.log('Show Form clicked');
+    const showFormBtn = document.getElementById('showFormBtn');
+    const showTableBtn = document.getElementById('showTableBtn');
+    if (showFormBtn) showFormBtn.addEventListener('click', function() {
         showFormView();
+        // move focus to first form input
         const f = document.querySelector('#reservationFormContainer input, #reservationFormContainer select');
         if (f) f.focus();
-    };
-    
-    document.querySelector('#showTableBtn').onclick = function(e) {
-        e.preventDefault();
-        console.log('Show Table clicked');
+    });
+    if (showTableBtn) showTableBtn.addEventListener('click', function() {
         showTableView();
+        // refresh table data when viewing
         fetchReservations();
-    };
-
-    // Show form view by default (after a small delay to ensure DOM is ready)
-    setTimeout(() => {
-        console.log('Setting initial view');
-        showFormView();
-    }, 0);
+    });
 });
