@@ -740,3 +740,55 @@ window.onload = function() {
     setTodayDate();
     fetchReservations(); 
 };
+
+
+// Toggle between form view and table view
+function showFormView() {
+    const formContainer = document.getElementById('reservationFormContainer');
+    const tableContainer = document.getElementById('reservationTableContainer');
+    const showFormBtn = document.getElementById('showFormBtn');
+    const showTableBtn = document.getElementById('showTableBtn');
+    if (formContainer) formContainer.classList.remove('d-none');
+    if (tableContainer) tableContainer.classList.add('d-none');
+    if (showFormBtn) {
+        showFormBtn.classList.remove('btn-outline-secondary');
+        showFormBtn.classList.add('btn-primary');
+    }
+    if (showTableBtn) {
+        showTableBtn.classList.remove('btn-primary');
+        showTableBtn.classList.add('btn-outline-secondary');
+    }
+}
+
+function showTableView() {
+    const formContainer = document.getElementById('reservationFormContainer');
+    const tableContainer = document.getElementById('reservationTableContainer');
+    const showFormBtn = document.getElementById('showFormBtn');
+    const showTableBtn = document.getElementById('showTableBtn');
+    if (formContainer) formContainer.classList.add('d-none');
+    if (tableContainer) tableContainer.classList.remove('d-none');
+    if (showFormBtn) {
+        showFormBtn.classList.remove('btn-primary');
+        showFormBtn.classList.add('btn-outline-secondary');
+    }
+    if (showTableBtn) {
+        showTableBtn.classList.remove('btn-outline-secondary');
+        showTableBtn.classList.add('btn-primary');
+    }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    const showFormBtn = document.getElementById('showFormBtn');
+    const showTableBtn = document.getElementById('showTableBtn');
+    if (showFormBtn) showFormBtn.addEventListener('click', function() {
+        showFormView();
+        // move focus to first form input
+        const f = document.querySelector('#reservationFormContainer input, #reservationFormContainer select');
+        if (f) f.focus();
+    });
+    if (showTableBtn) showTableBtn.addEventListener('click', function() {
+        showTableView();
+        // refresh table data when viewing
+        fetchReservations();
+    });
+});

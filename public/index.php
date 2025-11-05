@@ -11,16 +11,35 @@
 </head>
 <body>
 
-<header>
-    <h1 class="fw-bold">EVENT REGISTRATION FORM</h1>
+<header class="mb-4">
+  <div class="container">
+    <div class="card shadow-sm border-0">
+      <div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
+        <div class="d-flex align-items-center">
+          <h5 class="mb-0  fw-bold text-primary">Event Place Management</h5>
+        </div>
+
+        <div class="d-flex gap-2">
+          <button id="showFormBtn" class="btn btn-primary d-flex align-items-center" type="button">
+            <i class="bi bi-plus-circle me-2"></i> New Reservation
+          </button>
+          <button id="showTableBtn" class="btn btn-outline-secondary d-flex align-items-center" type="button">
+            <i class="bi bi-list me-2"></i> View Reservations
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </header>
-    <div class="container py-5">
+
+
+    <div id="reservationFormContainer" class="container py-5">
         <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
         <div class="text-center mb-4">
-        </div>
+    </div>
 
-        <div class="card shadow-sm mb-5">
+        <div class="card mb-5" style="box-shadow: 0 10px 50px rgba(46, 173, 231, 0.62);">
             <div class="card-body">
                 <form id="registrationForm" method="POST" action="../controls/save.php">
                     <div class="mb-3">
@@ -48,7 +67,7 @@
 
                         <!-- Visible, readonly display for selected range -->
                         <div class="input-group">
-                            <input type="text" id="reserveDateDisplay" class="form-control" placeholder="Select check-in and check-out" aria-label="Reservation date range" readonly>
+                            <input type="text" id="reserveDateDisplay" class="form-control" placeholder="Select Dates" aria-label="Reservation date range" readonly>
                             <button class="btn btn-outline-secondary" id="clearRangeBtn" type="button" title="Clear dates">Clear</button>
                         </div>
 
@@ -65,8 +84,8 @@
                                     <button type="button" class="btn btn-sm btn-outline-secondary" id="nextMonthBtn" aria-label="Next month">&gt;</button>
                                 </div>
                                 <div id="monthLabel" class="fw-medium"></div>
-                                <div></div>
-                            </div>
+                            <div></div>
+                        </div>
                             <div id="calendarGrid" class="table-responsive">
                                 <!-- Calendar table injected by script.js -->
                             </div>
@@ -134,8 +153,6 @@
                         </div>
                     </div>
 
-                    <!-- Attendance type removed (column dropped) -->
-
                     <div class="d-flex gap-2">
                         <button type="submit" class="btn btn-primary btn-lg">Submit</button>
                         <button type="reset" class="btn btn-secondary">Reset</button>
@@ -147,7 +164,7 @@
         </div>
     </div>
 
-<div class="table-container-fluid px-4">
+<div id="reservationTableContainer" class="table-container-fluid px-4 d-none">
     <div class="card shadow-sm">
         <div class="card-header d-flex justify-content-between align-items-center">
             <h2 class="text-center">Reservation List</h2>
@@ -206,7 +223,7 @@
                     <div class="mb-3 position-relative">
                         <label for="editReserveDateDisplay" class="form-label">Reservation Date</label>
                         <div class="input-group">
-                                <input type="text" id="editReserveDateDisplay" class="form-control" placeholder="Select check-in and check-out" aria-label="Edit reservation date range" readonly>
+                                <input type="text" id="editReserveDateDisplay" class="form-control" placeholder="Select Dates" aria-label="Edit reservation date range" readonly>
                                 <button class="btn btn-outline-secondary" id="editClearRangeBtn" type="button" title="Clear dates">Clear</button>
                         </div>
                         <!-- existing hidden fields editReserveDateStart/editReserveDateEnd will be used -->
