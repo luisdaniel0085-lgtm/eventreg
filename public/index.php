@@ -7,19 +7,26 @@
     <link 
         href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" 
         rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
+    <link 
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
+
 </head>
 <body>
+<style>
+body {
+  min-height: 100vh;
+  background: radial-gradient(circle, #7ae9f121, #92eef583);
+  background-attachment: fixed;
+}
+</style>
 
 <header class="mb-4">
-  <div class="container">
-    <div class="card shadow-sm border-0">
-      <div class="card-body py-3 px-4 d-flex justify-content-between align-items-center">
-        <div class="d-flex align-items-center">
-          <h5 class="mb-0  fw-bold text-primary">Event Place Management</h5>
+  <nav class="navbar navbar-expand-sm bg-white navbar-light justify-content-between align-items-center p-4 mx-auto">
+          <h5 class="mb-0 ms-5 fw-bold fs-3" style="color: #4999ce;" > <i class="bi bi-calendar2-event"></i> Event Place Management</h5>
         </div>
 
-        <div class="d-flex gap-2">
+        <div class="d-flex gap-2 me-5">
           <button id="showFormBtn" class="btn btn-primary d-flex align-items-center" type="button">
             <i class="bi bi-plus-circle me-2"></i> New Reservation
           </button>
@@ -30,40 +37,37 @@
       </div>
     </div>
   </div>
+  </nav>
 </header>
-
-
-    <div id="reservationFormContainer" class="container py-5">
+    <div id="reservationFormContainer" class="container">
         <div class="row justify-content-center">
         <div class="col-md-8 col-lg-6">
         <div class="text-center mb-4">
     </div>
 
-        <div class="card mb-5" style="box-shadow: 0 10px 50px rgba(46, 173, 231, 0.62);">
-            <div class="card-body">
+        <div class="card mb-5">
+            <div class="card-body" style="box-shadow: 0 10px 40px rgba(0,0,0,0.1);">
+
                 <form id="registrationForm" method="POST" action="../controls/save.php">
+                    <h1 class="text-center" style="color: #4999ce;">Reservation</h1>
+                    <p class="text-center" style="color: #64748b8a;">Reserve your slot now!</p>
                     <div class="mb-3">
-                        <label for="fullName" class="form-label">Full Name:</label>
-                        <input type="text" class="form-control" id="fullName" name="fullName" required>
+                        <label for="fullName" class="form-label"><i class="bi bi-person"></i> Full Name:</label>
+                        <input type="text" class="form-control" id="fullName" placeholder = "Enter your name" name="fullName" required>
                     </div>
 
                     <div class="mb-3">
-                        <label for="email" class="form-label">Email:</label>
-                        <input type="email" class="form-control form-control-lg" name="email" aria-label=".form-control-lg example" required>
+                        <label for="email" class="form-label"><i class="bi bi-envelope"></i> Email:</label>
+                        <input type="email" class="form-control" placeholder = "Enter your email" name="email" aria-label=".form-control-lg example" required>
                     </div>
 
                     <div class="mb-3">
-                        <label for="phone" class="form-label">Cellphone Number:</label>
-                        <input type="tel" class="form-control" id="phone" name="phone" required>
-                    </div>
-
-                    <div class="mb-3">
-                        <label for="date" class="form-label">Date Today:</label>
-                        <input type="text" class="form-control" id="date" name="date" value="<?php echo date('Y-m-d'); ?>" readonly>
+                        <label for="phone" class="form-label"><i class="bi bi-phone"></i> Cellphone Number:</label>
+                        <input type="tel" class="form-control" placeholder = "Enter your phone number" id="phone" name="phone" required>
                     </div>
 
                     <div class="mb-3 position-relative">
-                        <label for="reserveDateDisplay" class="form-label">Reservation Date</label>
+                        <label for="reserveDateDisplay" class="form-label"><i class="bi bi-calendar-event"></i> Reservation Date</label>
 
                         <!-- Visible, readonly display for selected range -->
                         <div class="input-group">
@@ -87,13 +91,11 @@
                             <div></div>
                         </div>
                             <div id="calendarGrid" class="table-responsive">
-                                <!-- Calendar table injected by script.js -->
-                            </div>
                         </div>
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Preferred Time Start:</label>
+                        <label class="form-label"><i class="bi bi-clock"></i> Preferred Time Start:</label>
                         <div class="d-flex gap-2">
                             <select class="form-select w-auto" id="hours" name="hours">
                                 <?php for($i=1;$i<=12;$i++): 
@@ -119,12 +121,12 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Check Out Time:</label>
+                        <label class="form-label"><i class="bi bi-clock-fill"></i> Check Out Time:</label>
                         <div class="d-flex gap-2">
                             <select class="form-select w-auto" id="checkoutHours" name="checkoutHours">
                                 <?php for($i=1;$i<=12;$i++): 
                                     $val = str_pad($i,2,"0",STR_PAD_LEFT);
-                                    $selected = $val=="12"?"selected":"";
+                                    $selected = $val=="2"?"selected":"";
                                 ?>
                                 <option value="<?= $val ?>" <?= $selected ?>><?= $val ?></option>
                                 <?php endfor; ?>
@@ -145,16 +147,16 @@
                     </div>
 
                     <div class="mb-3">
-                        <label class="form-label">Number of Guests:</label>
+                        <label class="form-label"><i class="bi bi-people-fill"></i> Number of Guests:</label>
                         <div class="input-group w-auto">
-                            <button type="button" class="btn btn-outline-secondary" onclick="decrementGuests()">-</button>
-                            <input type="number" class="form-control text-center" id="guests" name="guests" value="1" min="1">
-                            <button type="button" class="btn btn-outline-secondary" onclick="incrementGuests()">+</button>
+                            
+                            <input type="number" class="form-control" placeholder = "How many guests?" id="guests" name="guests" min="1">
                         </div>
                     </div>
 
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-primary btn-lg">Submit</button>
+                        <button type="submit" class="btn btn-primary btn-lg" style="width: 100%;">Reserve Now</button>
+
                         <button type="reset" class="btn btn-secondary">Reset</button>
                     </div>
                 </form>
@@ -276,11 +278,7 @@
           <div class="mb-3">
             <label for="editGuests" class="form-label">Number of Guests</label>
             <input type="number" id="editGuests" name="guests" class="form-control" min="1" required>
-          </div>
-
-                    <!-- Attendance type removed (column dropped) -->
-
-
+            </div>
           <button type="button" id="saveEditBtn" class="btn btn-primary w-100">Save Changes</button>
 
         </form>
@@ -289,6 +287,9 @@
 </div>
 </div>
 </div>
+<footer>
+    Need Help? Agoy!
+</footer>
     <script src="script.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-kenU1KFdBIe4zVF0s0G1M5b4hcpxyD9F7jL+jjXkk+Q2h455rYXK/7HAuoJl+0I4" crossorigin="anonymous"></script>
 </body>
