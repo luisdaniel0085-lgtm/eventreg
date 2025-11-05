@@ -1,0 +1,62 @@
+FONTS
+Size:
+.fs-1   <!-- Biggest -->
+.fs-2
+.fs-3
+.fs-4
+.fs-5
+.fs-6   <!-- Smallest -->
+
+.fw-bold        <!-- Bold -->
+.fw-semibold    <!-- Semi-bold -->
+.fw-normal      <!-- Normal weight -->
+.fw-light       <!-- Light -->
+
+.text-uppercase <!-- ALL CAPS -->
+.text-lowercase <!-- lowercase -->
+.text-capitalize<!-- Capitalize first letter -->
+
+.text-start     <!-- Align left -->
+.text-center    <!-- Align center -->
+.text-end       <!-- Align right -->
+
+MARGIN:
+m-0   <!-- No margin -->
+m-1   <!-- 0.25rem (4px) -->
+m-2   <!-- 0.5rem (8px) -->
+m-3   <!-- 1rem (16px) -->
+m-4   <!-- 1.5rem (24px) -->
+m-5   <!-- 3rem (48px) -->
+
+| Side                | Class Prefix | Example                                 |
+| ------------------- | ------------ | --------------------------------------- |
+| Top                 | `mt-*`       | `<div class="mt-3">Margin top</div>`    |
+| Bottom              | `mb-*`       | `<div class="mb-3">Margin bottom</div>` |
+| Start (Left in LTR) | `ms-*`       | `<div class="ms-3">Margin left</div>`   |
+| End (Right in LTR)  | `me-*`       | `<div class="me-3">Margin right</div>`  |
+
+| Direction                 | Class  | Example                                     |
+| ------------------------- | ------ | ------------------------------------------- |
+| Horizontal (Left + Right) | `mx-*` | `<div class="mx-4">Margin left/right</div>` |
+| Vertical (Top + Bottom)   | `my-*` | `<div class="my-2">Margin top/bottom</div>` |
+
+AUTO:
+mx-auto   <!-- Center horizontally -->
+ms-auto   <!-- Push to the right -->
+me-auto   <!-- Push to the left -->
+
+PADDING:
+p-0
+p-1
+p-2
+p-3
+p-4
+p-5
+
+pt-*   <!-- padding-top -->
+pb-*   <!-- padding-bottom -->
+ps-*   <!-- padding-left (start) -->
+pe-*   <!-- padding-right (end) -->
+
+px-*   <!-- left + right -->
+py-*   <!-- top + bottom -->
