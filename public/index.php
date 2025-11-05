@@ -149,8 +149,8 @@ body {
 
                 <!-- Buttons -->
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn btn-primary btn-lg w-100">Reserve Now</button>
-                    <button type="reset" class="btn btn-secondary">Reset</button>
+                    <button type="submit" class="btn btn-primary btn-lg w-100"><i class="bi bi-save2"></i> Reserve Now</button>
+                    <button type="reset" class="btn btn-secondary"><i class="bi bi-arrow-clockwise"></i> Reset</button>
                 </div>
             </form>
         </div>
@@ -174,7 +174,6 @@ body {
                             <th>Full Name</th>
                             <th>Email</th>
                             <th>Contact Number</th>
-                            <th>Registration Date</th>
                             <th>Reservation Date</th>
                             <th>Preferred Time Start</th>
                             <th>Check Out Time</th>

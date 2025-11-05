@@ -34,7 +34,6 @@ function fetchReservations() {
                     <td>${escapeHtml(res.full_name)}</td>
                     <td>${escapeHtml(res.email)}</td>
                     <td>${escapeHtml(res.phone)}</td>
-                    <td>${escapeHtml(res.reg_date)}</td>
                     <td>${escapeHtml(reserveDisplay)}</td>
                     <td>${escapeHtml(res.preferred_time_start || res.time_slot || '')}</td>
                     <td>${escapeHtml(res.checkout_time || '')}</td>
@@ -55,9 +54,9 @@ function fetchReservations() {
                                 data-checkout-time="${escapeAttr(res.checkout_time || '')}"
                                 data-guests="${escapeAttr(res.guests)}"
                             >
-                                Edit
+                               <i class="bi bi-pencil"></i>
                             </button>
-                            <button class="btn btn-sm btn-danger btn-delete" data-id="${res.id}">Delete</button>
+                            <button class="btn btn-sm btn-danger btn-delete" data-id="${res.id}"><i class="bi bi-trash3"></i></button>
                         </div>
                     </td>
                     `;
