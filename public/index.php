@@ -68,7 +68,7 @@ body {
 
                 <!-- Reservation Date -->
                 <div class="mb-3 position-relative">
-                    <label for="reserveDateDisplay" class="form-label"><i class="bi bi-calendar-event"></i> Reservation Date</label>
+                    <label for="reserveDateDisplay" class="form-label"><i class="bi bi-calendar-event"></i> Check-in Date</label>
                     <div class="input-group">
                         <input type="text" id="reserveDateDisplay" class="form-control" placeholder="Select Dates" readonly>
                         <button class="btn btn-outline-secondary" id="clearRangeBtn" type="button" title="Clear dates">Clear</button>

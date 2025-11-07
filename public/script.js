@@ -142,7 +142,6 @@ function setupModalHandlers() {
 
             // Set hidden date inputs
             document.getElementById('editReserveDateStart').value = dateStart;
-            document.getElementById('editReserveDate').value = dateStart; // legacy
             document.getElementById('editReserveDateEnd').value = dateEnd;
 
             // Update date picker state
@@ -207,12 +206,15 @@ function openEditModal(dataset) {
     modalElement.addEventListener('shown.bs.modal', () => {
         // Date range display
         const dateInput = document.getElementById('editReserveDateDisplay');
-        if (dateInput && dataset.reserveDateStart) {
-            dateInput.value = formatDisplay(new Date(dataset.reserveDateStart));
-        }
-        if (dateInput && dataset.reserveDateEnd) {
-            dateInput.value += ' — ' + formatDisplay(new Date(dataset.reserveDateEnd));
-        }
+
+        dateInput.value = `${dataset.reserveDateStart} — ${dataset.reserveDateEnd}`
+
+        // if (dateInput && dataset.reserveDateStart) {
+        //     dateInput.value = formatDisplay(new Date(dataset.reserveDateStart));
+        // }
+        // if (dateInput && dataset.reserveDateEnd) {
+        //     dateInput.value += ' — ' + formatDisplay(new Date(dataset.reserveDateEnd));
+        // }
 
         // Basic info
         const fullNameInput = document.getElementById('editFullName');

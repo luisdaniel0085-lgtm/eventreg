@@ -32,6 +32,60 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $checkoutAmpm = isset($_POST['checkoutAmpm']) ? trim($_POST['checkoutAmpm']) : '';
     $checkout_time = "$checkoutHours:$checkoutMinutes $checkoutAmpm";
 
+    // --- CHECK FOR OVERLAPPING BOOKINGS ---
+$checkSql = "SELECT COUNT(*) AS total 
+             FROM reservations
+             WHERE (
+                 (reserve_date_start <= ? AND reserve_date_end >= ?)
+                 OR (reserve_date_start <= ? AND reserve_date_end >= ?)
+                 OR (reserve_date_start >= ? AND reserve_date_end <= ?)
+             )
+             AND (
+                 (preferred_time_start <= ? AND checkout_time >= ?)
+                 OR (preferred_time_start <= ? AND checkout_time >= ?)
+                 OR (preferred_time_start >= ? AND checkout_time <= ?)
+             )";
+
+    $checkStmt = $conn->prepare($checkSql);
+    if (!$checkStmt) {
+        echo json_encode(['success' => false, 'message' => 'Prepare failed: ' . $conn->error]);
+        exit();
+    }
+
+    // Convert times to 24-hour format for accurate comparison
+    function to24Hour($timeStr) {
+        return date('H:i', strtotime($timeStr));
+    }
+
+    $preferred_time_start_24 = to24Hour($preferred_time_start);
+    $checkout_time_24 = to24Hour($checkout_time);
+
+    $checkStmt->bind_param(
+        "ssssssssssss",
+        $reserve_date_start, $reserve_date_start,
+        $reserve_date_end, $reserve_date_end,
+        $reserve_date_start, $reserve_date_end,
+        $preferred_time_start_24, $preferred_time_start_24,
+        $checkout_time_24, $checkout_time_24,
+        $preferred_time_start_24, $checkout_time_24
+    );
+
+    $checkStmt->execute();
+    $result = $checkStmt->get_result();
+    $row = $result->fetch_assoc();
+
+    if ($row['total'] > 0) {
+        echo json_encode(['success' => false, 'message' => 'This slot is already booked. Please select another date/time.']);
+        $checkStmt->close();
+        $conn->close();
+        exit;
+    }
+    $checkStmt->close();
+    // --- END OVERLAP CHECK ---
+
+
+
+
     $sql = "INSERT INTO reservations 
     (full_name, email, phone, reserve_date_start, reserve_date_end, preferred_time_start, checkout_time, guests)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
