@@ -1,4 +1,7 @@
-document.addEventListener('DOMContentLoaded', fetchReservations);
+document.addEventListener('DOMContentLoaded', function() {
+    fetchReservations();
+    setupModalHandlers();
+});
 
 function fetchReservations() {
     fetch('../controls/fetch.php')
@@ -45,14 +48,15 @@ function fetchReservations() {
                                 class="btn btn-sm btn-outline-primary editBtn" 
                                 data-bs-toggle="modal" data-bs-target="#editModal"
                                 data-id="${res.id}"
-                                data-full-name="${escapeAttr(res.full_name)}"
-                                data-email="${escapeAttr(res.email)}"
-                                data-phone="${escapeAttr(res.phone)}"
-                                data-reserve-date-start="${escapeAttr(res.reserve_date_start || res.reserve_date || '')}"
-                                data-reserve-date-end="${escapeAttr(res.reserve_date_end || res.reserve_date || '')}"
-                                data-preferred-time-start="${escapeAttr(res.preferred_time_start || res.time_slot || '')}"
-                                data-checkout-time="${escapeAttr(res.checkout_time || '')}"
-                                data-guests="${escapeAttr(res.guests)}"
+                                data-full-name="${res.full_name}"
+                                data-email="${res.email}"
+                                data-phone="${res.phone}"
+                                data-reserve-date-start="${res.reserve_date_start}"
+                                data-reserve-date-end="${res.reserve_date_end}"
+                                data-preferred-time-start="${res.preferred_time_start}"
+                                data-checkout-time="${res.checkout_time}"
+                                data-guests="${res.guests}"
+                                onclick="openEditModal(this.dataset)"
                             >
                                <i class="bi bi-pencil"></i>
                             </button>
@@ -68,7 +72,6 @@ function fetchReservations() {
         })
         .catch(err => console.error('Error fetching data:', err));
 }
-
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -93,67 +96,95 @@ document.addEventListener('click', function(e) {
     }
 });
 
-// Populate modal when Bootstrap opens it. Use show.bs.modal to get relatedTarget
-const editModalEl = document.getElementById('editModal');
-if (editModalEl) {
+function setupModalHandlers() {
+    const editModalEl = document.getElementById('editModal');
+    if (!editModalEl) return;
+
     editModalEl.addEventListener('show.bs.modal', function(event) {
-        const trigger = event.relatedTarget; // the button that triggered the modal
+        const trigger = event.relatedTarget;
         if (!trigger) return;
-        const dataset = trigger.dataset;
+        
         try {
-            // reuse openEditModal logic but avoid creating modal again
+            console.log('Edit button clicked, populating modal...');
+            const dataset = {
+                id: trigger.getAttribute('data-id'),
+                fullName: trigger.getAttribute('data-full-name'),
+                email: trigger.getAttribute('data-email'),
+                phone: trigger.getAttribute('data-phone'),
+                reserveDateStart: trigger.getAttribute('data-reserve-date-start'),
+                reserveDateEnd: trigger.getAttribute('data-reserve-date-end'),
+                preferredTimeStart: trigger.getAttribute('data-preferred-time-start'),
+                checkoutTime: trigger.getAttribute('data-checkout-time'),
+                guests: trigger.getAttribute('data-guests')
+            };
+            console.log('Modal data:', dataset);
+
+            // Initialize select options first
             populateHourOptions();
 
-            document.getElementById('editId').value = dataset.id || '';
-            document.getElementById('editFullName').value = dataset.fullName || '';
-            document.getElementById('editEmail').value = dataset.email || '';
-            document.getElementById('editPhone').value = dataset.phone || '';
+            // Basic fields
+            const fields = {
+                'editId': 'id',
+                'editFullName': 'fullName',
+                'editEmail': 'email',
+                'editPhone': 'phone',
+                'editGuests': 'guests'
+            };
+            
+            Object.entries(fields).forEach(([elementId, dataKey]) => {
+                const element = document.getElementById(elementId);
+                if (element) element.value = dataset[dataKey] || '';
+            });
 
-            // populate edit date hidden fields and display
-            if (dataset.reserveDateStart) {
-                document.getElementById('editReserveDateStart').value = dataset.reserveDateStart;
-                document.getElementById('editReserveDate').value = dataset.reserveDateStart;
-                dpStartEdit = new Date(dataset.reserveDateStart + 'T00:00:00');
-            } else if (dataset.reserveDate) {
-                document.getElementById('editReserveDate').value = dataset.reserveDate;
-                document.getElementById('editReserveDateStart').value = dataset.reserveDate;
-                dpStartEdit = new Date(dataset.reserveDate + 'T00:00:00');
-            }
-            if (dataset.reserveDateEnd) {
-                document.getElementById('editReserveDateEnd').value = dataset.reserveDateEnd;
-                dpEndEdit = new Date(dataset.reserveDateEnd + 'T00:00:00');
+            // Handle reservation dates
+            const dateStart = dataset.reserveDateStart || dataset.reserveDate || '';
+            const dateEnd = dataset.reserveDateEnd || dataset.reserveDate || '';
+
+            // Set hidden date inputs
+            document.getElementById('editReserveDateStart').value = dateStart;
+            document.getElementById('editReserveDate').value = dateStart; // legacy
+            document.getElementById('editReserveDateEnd').value = dateEnd;
+
+            // Update date picker state
+            if (dateStart) {
+                dpStartEdit = new Date(dateStart + 'T00:00:00');
+                dpEndEdit = dateEnd ? new Date(dateEnd + 'T00:00:00') : null;
             } else {
+                dpStartEdit = null;
                 dpEndEdit = null;
             }
-
-            // update edit display text
-            const editDisplay = document.getElementById('editReserveDateDisplay');
-            if (dpStartEdit && dpEndEdit) editDisplay.value = `${formatDisplay(dpStartEdit)} — ${formatDisplay(dpEndEdit)}`;
-            else if (dpStartEdit) editDisplay.value = formatDisplay(dpStartEdit);
-            else editDisplay.value = '';
-
-            // times
-            const preferredTimeStart = dataset.preferredTimeStart || dataset.timeSlot || '';
-            if (preferredTimeStart) {
-                const parts = preferredTimeStart.split(' ');
-                const time = parts[0] || '';
-                const ampm = parts[1] || '';
-                const [hh, mm] = time.split(':');
-                if (hh) document.getElementById('editHours').value = hh;
-                if (mm) document.getElementById('editMinutes').value = mm;
-                if (ampm) document.getElementById('editAmpm').value = ampm;
+            console.log('Setting up time fields...');
+            
+            // Parse and set preferred time start
+            const preferredTime = dataset.preferredTimeStart || '';
+            console.log('Preferred time:', preferredTime);
+            if (preferredTime) {
+                const [time = '', ampm = ''] = preferredTime.split(' ');
+                const [hours = '', minutes = ''] = time.split(':');
+                
+                document.getElementById('editHours').value = hours;
+                document.getElementById('editMinutes').value = minutes || '00';
+                document.getElementById('editAmpm').value = ampm || 'AM';
+                
+                console.log('Set preferred time:', { hours, minutes, ampm });
             }
 
+            // Parse and set checkout time
             const checkoutTime = dataset.checkoutTime || '';
+            console.log('Checkout time:', checkoutTime);
             if (checkoutTime) {
-                const parts = checkoutTime.split(' ');
-                const time = parts[0] || '';
-                const ampm = parts[1] || '';
-                const [hh, mm] = time.split(':');
-                if (hh) document.getElementById('editCheckoutHours').value = hh;
-                if (mm) document.getElementById('editCheckoutMinutes').value = mm;
-                if (ampm) document.getElementById('editCheckoutAmpm').value = ampm;
+                const [time = '', ampm = ''] = checkoutTime.split(' ');
+                const [hours = '', minutes = ''] = time.split(':');
+                
+                document.getElementById('editCheckoutHours').value = hours;
+                document.getElementById('editCheckoutMinutes').value = minutes || '00';
+                document.getElementById('editCheckoutAmpm').value = ampm || 'AM';
+                
+                console.log('Set checkout time:', { hours, minutes, ampm });
             }
+            
+            // Force calendar render
+            renderCalendarEdit(dpCurrentEdit.getFullYear(), dpCurrentEdit.getMonth());
 
             if (dataset.guests) document.getElementById('editGuests').value = dataset.guests;
 
@@ -164,10 +195,52 @@ if (editModalEl) {
         }
     });
 }
-
 function openEditModal(dataset) {
-    populateHourOptions();
+    populateHourOptions(); 
 
+     const modalElement = document.getElementById('editModal');
+
+    modalElement.addEventListener('shown.bs.modal', () => {
+        // Date range display
+        const dateInput = document.getElementById('editReserveDateDisplay');
+        if (dateInput && dataset.reserveDateStart) {
+            dateInput.value = formatDisplay(new Date(dataset.reserveDateStart));
+        }
+        if (dateInput && dataset.reserveDateEnd) {
+            dateInput.value += ' — ' + formatDisplay(new Date(dataset.reserveDateEnd));
+        }
+
+        // Basic info
+        const fullNameInput = document.getElementById('editFullName');
+        const emailInput = document.getElementById('editEmail');
+        const phoneInput = document.getElementById('editPhone');
+        const guestsInput = document.getElementById('editGuests');
+
+        if (fullNameInput) fullNameInput.value = dataset.fullName || '';
+        if (emailInput) emailInput.value = dataset.email || '';
+        if (phoneInput) phoneInput.value = dataset.phone || '';
+        if (guestsInput) guestsInput.value = dataset.guests || '';
+
+        // Preferred time start
+        if (dataset.preferredTimeStart) {
+            const [time, ampm] = dataset.preferredTimeStart.split(' ');
+            const [hh, mm] = time.split(':');
+            document.getElementById('editHours').value = hh || '';
+            document.getElementById('editMinutes').value = mm || '';
+            document.getElementById('editAmpm').value = ampm || '';
+        }
+
+        // Checkout time
+        if (dataset.checkoutTime) {
+            const [time, ampm] = dataset.checkoutTime.split(' ');
+            const [hh, mm] = time.split(':');
+            document.getElementById('editCheckoutHours').value = hh || '';
+            document.getElementById('editCheckoutMinutes').value = mm || '';
+            document.getElementById('editCheckoutAmpm').value = ampm || '';
+        }
+    }, { once: true });
+
+    modal.show();
     // dataset uses camelCase for hyphenated data- attributes
     document.getElementById('editId').value = dataset.id || '';
     document.getElementById('editFullName').value = dataset.fullName || '';
@@ -177,6 +250,7 @@ function openEditModal(dataset) {
     // populate start/end hidden inputs (camelCase dataset from hyphenated data- attributes)
     if (dataset.reserveDateStart) {
         document.getElementById('editReserveDateStart').value = dataset.reserveDateStart;
+        
         document.getElementById('editReserveDate').value = dataset.reserveDateStart;
     } else if (dataset.reserveDate) {
         document.getElementById('editReserveDate').value = dataset.reserveDate;
@@ -190,7 +264,13 @@ function openEditModal(dataset) {
     if (dataset.guests) {
         document.getElementById('editGuests').value = dataset.guests;
     }
-
+    if (dataset.reserveDateStart) {
+    dpStartEdit = new Date(dataset.reserveDateStart);
+    dpCurrentEdit = new Date(dataset.reserveDateStart);
+    }
+    if (dataset.reserveDateEnd) {
+        dpEndEdit = new Date(dataset.reserveDateEnd);
+    }
     // parse preferred_time_start which is expected like "hh:mm AM"
     const preferredTimeStart = dataset.preferredTimeStart || dataset.timeSlot || '';
     if (preferredTimeStart) {
@@ -215,13 +295,11 @@ function openEditModal(dataset) {
         if (ampm) document.getElementById('editCheckoutAmpm').value = ampm;
     }
         // attendance_type has been removed from DB; skip populating attendance radios
-    
+
     // Initialize and show modal
     const modalEl = document.getElementById('editModal');
     const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
     modal.show();
-}
-
 function populateHourOptions() {
     const sel = document.getElementById('editHours');
     const selCheckout = document.getElementById('editCheckoutHours');
@@ -248,8 +326,8 @@ function populateHourOptions() {
         }
     }
 }
-
-/* ------------------ Date Range Picker (Bootstrap-styled) ------------------ */
+}
+/* Date Range Picker */
 // state
 let dpCurrent = new Date(); // month being shown
 let dpStart = null; // Date object
@@ -423,7 +501,7 @@ document.addEventListener('DOMContentLoaded', function() {
     renderCalendar(dpCurrent.getFullYear(), dpCurrent.getMonth());
 });
 
-/* ------------------ Edit modal date-range picker (separate state) ------------------ */
+/* ------------------ modal date-range picker ------------------ */
 let dpCurrentEdit = new Date();
 let dpStartEdit = null;
 let dpEndEdit = null;
@@ -669,20 +747,6 @@ document.getElementById('saveEditBtn').addEventListener('click', function (e) {
     })
     .catch(err => alert('Error updating reservation: ' + err));
 });
-
-
-// COUNTER
-function incrementGuests() {
-    const guestInput = document.getElementById('guests');
-    guestInput.value = parseInt(guestInput.value) + 1;
-}
-
-function decrementGuests() {
-    const guestInput = document.getElementById('guests');
-    if (parseInt(guestInput.value) > 1) {
-        guestInput.value = parseInt(guestInput.value) - 1;
-    }
-}
 
 document.getElementById('guests').addEventListener('input', function() {
     let value = parseInt(this.value);

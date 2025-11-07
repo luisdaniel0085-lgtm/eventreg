@@ -3,3 +3,8 @@ Add features:
     2. can reserve for 2 or more  slot in one registration/ open time slot 
 
 Make the UI better
+
+
+Have a specific use of this system
+    Event Place Management
+    
