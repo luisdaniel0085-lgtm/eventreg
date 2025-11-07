@@ -10,6 +10,7 @@
     <link 
         href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
         rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
 
 </head>
 <body>
@@ -141,13 +142,11 @@ body {
                     </div>
                 </div>
 
-                <!-- Number of Guests -->
                 <div class="mb-3">
                     <label class="form-label"><i class="bi bi-people-fill"></i> Number of Guests:</label>
-                    <input type="number" class="form-control" placeholder="How many guests?" id="guests" name="guests" min="1">
+                    <input type="number" class="form-control" placeholder="How many guests?" id="guests" name="guests" min="1" max="250">
                 </div>
 
-                <!-- Buttons -->
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-primary btn-lg w-100">Reserve Now</button>
                     <button type="reset" class="btn btn-secondary">Reset</button>
@@ -162,7 +161,7 @@ body {
     <div class="card shadow-sm">
         <div class="card-header">
             <div class=" justify-content-between align-items-center mb-2">
-                <h2 class="mb-0 text-info"><i class="bi bi-calendar2-event text-info"></i> Reservation List</h2>
+                <h2 class="mb-0 text-info" ><i class="bi bi-calendar2-event text-info"></i> Reservation List</h2>
                 <div class="text-black mt-3" id="totalReservations"></div>
             </div>
         </div>
@@ -181,7 +180,9 @@ body {
                             <th>Actions</th>
                         </tr>
                     </thead>
-                    <tbody></tbody>
+                    <tbody>
+
+                    </tbody>
                 </table>
             </div>
         </div>
@@ -279,7 +280,7 @@ body {
 
           <div>
             <label for="editGuests" class="form-label">Number of Guests</label>
-            <input type="number" id="editGuests" name="guests" class="form-control form-control-sm" min="1" required>
+            <input type="number" id="editGuests" name="guests" class="form-control form-control-sm" min="1" max="250"required>
           </div>
 
           <button type="button" id="saveEditBtn" class="btn btn-primary w-100 mt-2">Save Changes</button>

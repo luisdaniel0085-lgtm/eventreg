@@ -198,7 +198,11 @@ function setupModalHandlers() {
 function openEditModal(dataset) {
     populateHourOptions(); 
 
-     const modalElement = document.getElementById('editModal');
+    const modalElement = document.getElementById('editModal');
+
+    // make sure the hidden id is present immediately
+    const idEl = document.getElementById('editId');
+    if (idEl) idEl.value = dataset.id || '';
 
     modalElement.addEventListener('shown.bs.modal', () => {
         // Date range display

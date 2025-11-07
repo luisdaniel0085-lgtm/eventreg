@@ -1,6 +1,14 @@
 <?php
+ini_set('display_errors', 1);
+error_reporting(E_ALL);
+
 header('Content-Type: application/json');
 require_once '../includes/db.php';
+
+if (!$conn) {
+    echo json_encode(['success' => false, 'message' => 'Database connection failed']);
+    exit;
+}
 
 $response = ['success' => false, 'message' => 'Unknown error'];
 
@@ -10,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = isset($_POST['email']) ? trim($_POST['email']) : '';
     $phone = isset($_POST['phone']) ? trim($_POST['phone']) : '';
     $reg_date = isset($_POST['date']) ? trim($_POST['date']) : '';
-    // accept range values; prefer reserveDateStart/reserveDateEnd, fallback to reserveDate for backward compatibility
+
     $reserve_date_start = isset($_POST['reserveDateStart']) ? trim($_POST['reserveDateStart']) : (isset($_POST['reserveDate']) ? trim($_POST['reserveDate']) : '');
     $reserve_date_end = isset($_POST['reserveDateEnd']) ? trim($_POST['reserveDateEnd']) : (isset($_POST['reserveDate']) ? trim($_POST['reserveDate']) : '');
     $guests = isset($_POST['guests']) ? intval($_POST['guests']) : 1;
@@ -24,30 +32,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $checkoutAmpm = isset($_POST['checkoutAmpm']) ? trim($_POST['checkoutAmpm']) : '';
     $checkout_time = "$checkoutHours:$checkoutMinutes $checkoutAmpm";
 
-    // Insert into reserve_date_start and reserve_date_end (make sure your DB has these columns)
     $sql = "INSERT INTO reservations 
-        (full_name, email, phone, reg_date, reserve_date_start, reserve_date_end, preferred_time_start, checkout_time, guests)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
+    (full_name, email, phone, reserve_date_start, reserve_date_end, preferred_time_start, checkout_time, guests)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)";
+
 
     $stmt = $conn->prepare($sql);
     if (!$stmt) {
-        $response = ['success' => false, 'message' => 'Prepare failed: ' . $conn->error];
-        echo json_encode($response);
+        echo json_encode(['success' => false, 'message' => 'Prepare failed: ' . $conn->error]);
         exit();
     }
 
-    $stmt->bind_param(
-        "ssssssssi", 
-        $fullname, 
-        $email, 
-        $phone, 
-        $reg_date, 
-        $reserve_date_start, 
-        $reserve_date_end, 
-        $preferred_time_start, 
-        $checkout_time,
-        $guests
-    );
+    $stmt->bind_param("sssssssi", 
+    $fullname, 
+    $email, 
+    $phone, 
+    $reserve_date_start, 
+    $reserve_date_end, 
+    $preferred_time_start, 
+    $checkout_time, 
+    $guests
+);
 
     if ($stmt->execute()) {
         $response = ['success' => true, 'message' => 'Reservation saved successfully!', 'redirect' => '../public/index.php'];
@@ -61,4 +66,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $response = ['success' => false, 'message' => 'Invalid request method.'];
 }
 
-echo json_encode($response);   
+if (ob_get_length()) ob_clean();
+echo json_encode($response);
+exit;
