@@ -3,6 +3,19 @@ document.addEventListener('DOMContentLoaded', function() {
     setupModalHandlers();
 });
 
+let dpCurrentStart = new Date();
+let dpStart = null;
+
+let dpCurrentEnd = new Date();
+let dpEnd = null;
+
+// modal start/end separate pickers
+let dpCurrentStartEdit = new Date();
+let dpStartEdit = null;
+
+let dpCurrentEndEdit = new Date();
+let dpEndEdit = null;
+
 function fetchReservations() {
     fetch('../controls/fetch.php')
         .then(response => response.json())
@@ -40,7 +53,6 @@ function fetchReservations() {
                     <td>${escapeHtml(reserveDisplay)}</td>
                     <td>${escapeHtml(res.preferred_time_start || res.time_slot || '')}</td>
                     <td>${escapeHtml(res.checkout_time || '')}</td>
-                    <td>${escapeHtml(res.guests)}</td>
                     <td class="actions-cell">
                         <div class="d-flex gap-2 justify-content-center">
                             <button 
@@ -71,7 +83,155 @@ function fetchReservations() {
             }
         })
         .catch(err => console.error('Error fetching data:', err));
-}
+            }
+
+            function renderCalendarStart(year, month) {
+                const grid = document.getElementById('calendarStartGrid');
+                const monthLabel = document.getElementById('monthStartLabel');
+
+                const firstDay = new Date(year, month, 1);
+                const startWeekDay = firstDay.getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                monthLabel.textContent = firstDay.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+                let html = '<table class="table table-sm mb-0"><thead><tr class="text-center">';
+                ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(w => { html += `<th>${w}</th>` });
+                html += '</tr></thead><tbody>';
+
+                let day = 1;
+                for (let week = 0; week < 6; week++) {
+                    html += '<tr class="text-center">';
+                    for (let wd = 0; wd < 7; wd++) {
+                        if (week === 0 && wd < startWeekDay || day > daysInMonth) {
+                            html += '<td></td>';
+                        } else {
+                            const curDate = new Date(year, month, day);
+                            const iso = curDate.toISOString().split('T')[0];
+                            let classes = 'btn btn-sm btn-outline-secondary';
+
+                            if (dpStart && iso === dpStart.toISOString().split('T')[0]) classes = 'btn btn-sm btn-primary';
+
+                            html += `<td><button type="button" class="${classes}" data-date="${iso}">${day}</button></td>`;
+                            day++;
+                        }
+                    }
+                    html += '</tr>';
+                    if (day > daysInMonth) break;
+                }
+                html += '</tbody></table>';
+                grid.innerHTML = html;
+
+                // Attach click handlers
+                grid.querySelectorAll('button[data-date]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        dpStart = new Date(btn.dataset.date + 'T00:00:00');
+                        document.getElementById('reserveDateStart').value = btn.dataset.date;
+                        document.getElementById('reserveDateStartDisplay').value = dpStart.toLocaleDateString();
+                        renderCalendarStart(dpCurrentStart.getFullYear(), dpCurrentStart.getMonth());
+                    });
+                });
+            }
+
+            function renderCalendarEnd(year, month) {
+                const grid = document.getElementById('calendarEndGrid');
+                const monthLabel = document.getElementById('monthEndLabel');
+
+                const firstDay = new Date(year, month, 1);
+                const startWeekDay = firstDay.getDay();
+                const daysInMonth = new Date(year, month + 1, 0).getDate();
+
+                monthLabel.textContent = firstDay.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
+
+                let html = '<table class="table table-sm mb-0"><thead><tr class="text-center">';
+                ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(w => { html += `<th>${w}</th>` });
+                html += '</tr></thead><tbody>';
+
+                let day = 1;
+                for (let week = 0; week < 6; week++) {
+                    html += '<tr class="text-center">';
+                    for (let wd = 0; wd < 7; wd++) {
+                        if (week === 0 && wd < startWeekDay || day > daysInMonth) {
+                            html += '<td></td>';
+                        } else {
+                            const curDate = new Date(year, month, day);
+                            const iso = curDate.toISOString().split('T')[0];
+                            let classes = 'btn btn-sm btn-outline-secondary';
+
+                            if (dpEnd && iso === dpEnd.toISOString().split('T')[0]) classes = 'btn btn-sm btn-success';
+
+                            html += `<td><button type="button" class="${classes}" data-date="${iso}">${day}</button></td>`;
+                            day++;
+                        }
+                    }
+                    html += '</tr>';
+                    if (day > daysInMonth) break;
+                }
+                html += '</tbody></table>';
+                grid.innerHTML = html;
+
+                // Attach click handlers
+                grid.querySelectorAll('button[data-date]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        dpEnd = new Date(btn.dataset.date + 'T00:00:00');
+                        document.getElementById('reserveDateEnd').value = btn.dataset.date;
+                        document.getElementById('reserveDateEndDisplay').value = dpEnd.toLocaleDateString();
+                        renderCalendarEnd(dpCurrentEnd.getFullYear(), dpCurrentEnd.getMonth());
+                    });
+                });
+            }
+            document.getElementById('reserveDateStartDisplay').addEventListener('click', () => {
+                document.getElementById('datePickerStartPopup').classList.remove('d-none');
+                renderCalendarStart(dpCurrentStart.getFullYear(), dpCurrentStart.getMonth());
+            });
+            document.getElementById('reserveDateEndDisplay').addEventListener('click', () => {
+                document.getElementById('datePickerEndPopup').classList.remove('d-none');
+                renderCalendarEnd(dpCurrentEnd.getFullYear(), dpCurrentEnd.getMonth());
+            });
+            document.getElementById('clearStartBtn').addEventListener('click', () => {
+                dpStart = null;
+                document.getElementById('reserveDateStart').value = '';
+                document.getElementById('reserveDateStartDisplay').value = '';
+                renderCalendarStart(dpCurrentStart.getFullYear(), dpCurrentStart.getMonth());
+            });
+            document.getElementById('prevStartMonthBtn').addEventListener('click', () => {
+                dpCurrentStart.setMonth(dpCurrentStart.getMonth() - 1);
+                renderCalendarStart(dpCurrentStart.getFullYear(), dpCurrentStart.getMonth());
+            });
+            document.getElementById('nextStartMonthBtn').addEventListener('click', () => {
+                dpCurrentStart.setMonth(dpCurrentStart.getMonth() + 1);
+                renderCalendarStart(dpCurrentStart.getFullYear(), dpCurrentStart.getMonth());
+            });
+
+            document.getElementById('prevEndMonthBtn').addEventListener('click', () => {
+                dpCurrentEnd.setMonth(dpCurrentEnd.getMonth() - 1);
+                renderCalendarEnd(dpCurrentEnd.getFullYear(), dpCurrentEnd.getMonth());
+            });
+            document.getElementById('nextEndMonthBtn').addEventListener('click', () => {
+                dpCurrentEnd.setMonth(dpCurrentEnd.getMonth() + 1);
+                renderCalendarEnd(dpCurrentEnd.getFullYear(), dpCurrentEnd.getMonth());
+            });
+
+            document.getElementById('clearEndBtn').addEventListener('click', () => {
+                dpEnd = null;
+                document.getElementById('reserveDateEnd').value = '';
+                document.getElementById('reserveDateEndDisplay').value = '';
+                renderCalendarEnd(dpCurrentEnd.getFullYear(), dpCurrentEnd.getMonth());
+            });
+            document.addEventListener('click', (e) => {
+                const startPopup = document.getElementById('datePickerStartPopup');
+                const endPopup = document.getElementById('datePickerEndPopup');
+                const startInput = document.getElementById('reserveDateStartDisplay');
+                const endInput = document.getElementById('reserveDateEndDisplay');
+
+                if (!startPopup.classList.contains('d-none') && !startPopup.contains(e.target) && e.target !== startInput && e.target.id !== 'clearStartBtn') {
+                    startPopup.classList.add('d-none');
+                }
+                if (!endPopup.classList.contains('d-none') && !endPopup.contains(e.target) && e.target !== endInput && e.target.id !== 'clearEndBtn') {
+                    endPopup.classList.add('d-none');
+                }
+            });
+
 function escapeHtml(str) {
     if (str === null || str === undefined) return '';
     return String(str)
@@ -136,23 +296,10 @@ function setupModalHandlers() {
                 if (element) element.value = dataset[dataKey] || '';
             });
 
-            // Handle reservation dates
-            const dateStart = dataset.reserveDateStart || dataset.reserveDate || '';
-            const dateEnd = dataset.reserveDateEnd || dataset.reserveDate || '';
-
             // Set hidden date inputs
             document.getElementById('editReserveDateStart').value = dateStart;
             document.getElementById('editReserveDateEnd').value = dateEnd;
 
-            // Update date picker state
-            if (dateStart) {
-                dpStartEdit = new Date(dateStart + 'T00:00:00');
-                dpEndEdit = dateEnd ? new Date(dateEnd + 'T00:00:00') : null;
-            } else {
-                dpStartEdit = null;
-                dpEndEdit = null;
-            }
-            console.log('Setting up time fields...');
             
             // Parse and set preferred time start
             const preferredTime = dataset.preferredTimeStart || '';
@@ -209,12 +356,12 @@ function openEditModal(dataset) {
 
         dateInput.value = `${dataset.reserveDateStart} — ${dataset.reserveDateEnd}`
 
-        // if (dateInput && dataset.reserveDateStart) {
-        //     dateInput.value = formatDisplay(new Date(dataset.reserveDateStart));
-        // }
-        // if (dateInput && dataset.reserveDateEnd) {
-        //     dateInput.value += ' — ' + formatDisplay(new Date(dataset.reserveDateEnd));
-        // }
+         if (dateInput && dataset.reserveDateStart) {
+             dateInput.value = formatDisplay(new Date(dataset.reserveDateStart));
+         }
+         if (dateInput && dataset.reserveDateEnd) {
+             dateInput.value += ' — ' + formatDisplay(new Date(dataset.reserveDateEnd));
+         }
 
         // Basic info
         const fullNameInput = document.getElementById('editFullName');
@@ -333,11 +480,6 @@ function populateHourOptions() {
     }
 }
 }
-/* Date Range Picker */
-// state
-let dpCurrent = new Date(); // month being shown
-let dpStart = null; // Date object
-let dpEnd = null;   // Date object
 
 function formatISO(d) {
     if (!d) return '';
@@ -352,278 +494,12 @@ function formatDisplay(d) {
     return d.toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
-function openDatePicker() {
-    const popup = document.getElementById('datePickerPopup');
-    popup.classList.remove('d-none');
-    renderCalendar(dpCurrent.getFullYear(), dpCurrent.getMonth());
-}
-
-function closeDatePicker() {
-    const popup = document.getElementById('datePickerPopup');
-    popup.classList.add('d-none');
-}
-
-function clearRange() {
-    dpStart = null; dpEnd = null;
-    document.getElementById('reserveDateDisplay').value = '';
-    document.getElementById('reserveDateStart').value = '';
-    document.getElementById('reserveDateEnd').value = '';
-    document.getElementById('reserveDate').value = '';
-    renderCalendar(dpCurrent.getFullYear(), dpCurrent.getMonth());
-}
-
-function renderCalendar(year, month) {
-    const grid = document.getElementById('calendarGrid');
-    const monthLabel = document.getElementById('monthLabel');
-    const firstDay = new Date(year, month, 1);
-    const startWeekDay = firstDay.getDay(); // 0..6
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    monthLabel.textContent = firstDay.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-
-    let html = '<table class="table table-sm mb-0"><thead><tr class="text-center">';
-    const weekdays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    weekdays.forEach(w => { html += `<th class="small">${w}</th>`; });
-    html += '</tr></thead><tbody>';
-
-    let day = 1;
-    for (let week = 0; week < 6; week++) {
-        html += '<tr class="text-center align-middle">';
-        for (let wd = 0; wd < 7; wd++) {
-            if (week === 0 && wd < startWeekDay) {
-                html += '<td></td>';
-            } else if (day > daysInMonth) {
-                html += '<td></td>';
-            } else {
-                const curDate = new Date(year, month, day);
-                const iso = formatISO(curDate);
-                let classes = 'dp-day btn btn-sm ';
-
-                // determine state
-                let isStart = dpStart && (formatISO(dpStart) === iso);
-                let isEnd = dpEnd && (formatISO(dpEnd) === iso);
-                let inRange = false;
-                if (dpStart && dpEnd) {
-                    const t = curDate.getTime();
-                    inRange = t > dpStart.getTime() && t < dpEnd.getTime();
-                }
-
-                if (isStart) classes += 'dp-start';
-                else if (isEnd) classes += 'dp-end';
-                else if (inRange) classes += 'dp-inrange';
-                else classes += 'btn-outline-secondary';
-
-                html += `<td><button type="button" class="${classes}" data-date="${iso}" aria-label="${iso}" tabindex="0">${day}</button></td>`;
-                day++;
-            }
-        }
-        html += '</tr>';
-        if (day > daysInMonth) break;
-    }
-
-    html += '</tbody></table>';
-    grid.innerHTML = html;
-
-    // attach click handlers to day buttons
-    grid.querySelectorAll('.dp-day').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const iso = this.dataset.date;
-            const clicked = new Date(iso + 'T00:00:00');
-
-            if (dpStart && dpEnd) {
-                // reset and start new range
-                dpStart = clicked; dpEnd = null;
-            } else if (!dpStart) {
-                dpStart = clicked;
-            } else if (dpStart && !dpEnd) {
-                if (clicked.getTime() < dpStart.getTime()) {
-                    // if second click is before start, swap
-                    dpEnd = dpStart;
-                    dpStart = clicked;
-                } else {
-                    dpEnd = clicked;
-                }
-            }
-
-            // update display and hidden inputs
-            const display = document.getElementById('reserveDateDisplay');
-            if (dpStart && dpEnd) {
-                display.value = `${formatDisplay(dpStart)} — ${formatDisplay(dpEnd)}`;
-                document.getElementById('reserveDateStart').value = formatISO(dpStart);
-                document.getElementById('reserveDateEnd').value = formatISO(dpEnd);
-                document.getElementById('reserveDate').value = formatISO(dpStart); // legacy
-            } else if (dpStart && !dpEnd) {
-                display.value = `${formatDisplay(dpStart)}`;
-                document.getElementById('reserveDateStart').value = formatISO(dpStart);
-                document.getElementById('reserveDateEnd').value = '';
-                document.getElementById('reserveDate').value = formatISO(dpStart);
-            }
-
-            renderCalendar(dpCurrent.getFullYear(), dpCurrent.getMonth());
-        });
-
-        btn.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                this.click();
-            }
-        });
-    });
-}
-
-// open popup when display is clicked
-document.getElementById('reserveDateDisplay').addEventListener('click', function() {
-    openDatePicker();
-});
-
-// clear button
-document.getElementById('clearRangeBtn').addEventListener('click', function() {
-    clearRange();
-});
-
-// prev/next month
-document.getElementById('prevMonthBtn').addEventListener('click', function() {
-    dpCurrent.setMonth(dpCurrent.getMonth() - 1);
-    renderCalendar(dpCurrent.getFullYear(), dpCurrent.getMonth());
-});
-document.getElementById('nextMonthBtn').addEventListener('click', function() {
-    dpCurrent.setMonth(dpCurrent.getMonth() + 1);
-    renderCalendar(dpCurrent.getFullYear(), dpCurrent.getMonth());
-});
-
-// close on outside click
-document.addEventListener('click', function(e) {
-    const popup = document.getElementById('datePickerPopup');
-    const display = document.getElementById('reserveDateDisplay');
-    if (!popup.classList.contains('d-none')) {
-        if (!popup.contains(e.target) && e.target !== display && e.target.id !== 'clearRangeBtn') {
-            closeDatePicker();
-        }
-    }
-});
-
 // render initial calendar when the page loads
 document.addEventListener('DOMContentLoaded', function() {
     renderCalendar(dpCurrent.getFullYear(), dpCurrent.getMonth());
 });
 
-/* ------------------ modal date-range picker ------------------ */
-let dpCurrentEdit = new Date();
-let dpStartEdit = null;
-let dpEndEdit = null;
 
-function openEditDatePicker() {
-    const popup = document.getElementById('editDatePickerPopup');
-    popup.classList.remove('d-none');
-    renderCalendarEdit(dpCurrentEdit.getFullYear(), dpCurrentEdit.getMonth());
-}
-
-function closeEditDatePicker() {
-    const popup = document.getElementById('editDatePickerPopup');
-    popup.classList.add('d-none');
-}
-
-function clearEditRange() {
-    dpStartEdit = null; dpEndEdit = null;
-    document.getElementById('editReserveDateDisplay').value = '';
-    document.getElementById('editReserveDateStart').value = '';
-    document.getElementById('editReserveDateEnd').value = '';
-    renderCalendarEdit(dpCurrentEdit.getFullYear(), dpCurrentEdit.getMonth());
-}
-
-function renderCalendarEdit(year, month) {
-    const grid = document.getElementById('editCalendarGrid');
-    const monthLabel = document.getElementById('editMonthLabel');
-    const firstDay = new Date(year, month, 1);
-    const startWeekDay = firstDay.getDay();
-    const daysInMonth = new Date(year, month + 1, 0).getDate();
-
-    monthLabel.textContent = firstDay.toLocaleDateString(undefined, { month: 'long', year: 'numeric' });
-
-    let html = '<table class="table table-sm mb-0"><thead><tr class="text-center">';
-    const weekdays = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-    weekdays.forEach(w => { html += `<th class="small">${w}</th>`; });
-    html += '</tr></thead><tbody>';
-
-    let day = 1;
-    for (let week = 0; week < 6; week++) {
-        html += '<tr class="text-center align-middle">';
-        for (let wd = 0; wd < 7; wd++) {
-            if (week === 0 && wd < startWeekDay) {
-                html += '<td></td>';
-            } else if (day > daysInMonth) {
-                html += '<td></td>';
-            } else {
-                const curDate = new Date(year, month, day);
-                const iso = formatISO(curDate);
-                let classes = 'dp-day btn btn-sm ';
-
-                let isStart = dpStartEdit && (formatISO(dpStartEdit) === iso);
-                let isEnd = dpEndEdit && (formatISO(dpEndEdit) === iso);
-                let inRange = false;
-                if (dpStartEdit && dpEndEdit) {
-                    const t = curDate.getTime();
-                    inRange = t > dpStartEdit.getTime() && t < dpEndEdit.getTime();
-                }
-
-                if (isStart) classes += 'dp-start';
-                else if (isEnd) classes += 'dp-end';
-                else if (inRange) classes += 'dp-inrange';
-                else classes += 'btn-outline-secondary';
-
-                html += `<td><button type="button" class="${classes}" data-date="${iso}" aria-label="${iso}" tabindex="0">${day}</button></td>`;
-                day++;
-            }
-        }
-        html += '</tr>';
-        if (day > daysInMonth) break;
-    }
-
-    html += '</tbody></table>';
-    grid.innerHTML = html;
-
-    grid.querySelectorAll('.dp-day').forEach(btn => {
-        btn.addEventListener('click', function() {
-            const iso = this.dataset.date;
-            const clicked = new Date(iso + 'T00:00:00');
-
-            if (dpStartEdit && dpEndEdit) {
-                dpStartEdit = clicked; dpEndEdit = null;
-            } else if (!dpStartEdit) {
-                dpStartEdit = clicked;
-            } else if (dpStartEdit && !dpEndEdit) {
-                if (clicked.getTime() < dpStartEdit.getTime()) {
-                    dpEndEdit = dpStartEdit;
-                    dpStartEdit = clicked;
-                } else {
-                    dpEndEdit = clicked;
-                }
-            }
-
-            const display = document.getElementById('editReserveDateDisplay');
-            if (dpStartEdit && dpEndEdit) {
-                display.value = `${formatDisplay(dpStartEdit)} — ${formatDisplay(dpEndEdit)}`;
-                document.getElementById('editReserveDateStart').value = formatISO(dpStartEdit);
-                document.getElementById('editReserveDateEnd').value = formatISO(dpEndEdit);
-            } else if (dpStartEdit && !dpEndEdit) {
-                display.value = `${formatDisplay(dpStartEdit)}`;
-                document.getElementById('editReserveDateStart').value = formatISO(dpStartEdit);
-                document.getElementById('editReserveDateEnd').value = '';
-            }
-
-            renderCalendarEdit(dpCurrentEdit.getFullYear(), dpCurrentEdit.getMonth());
-        });
-
-        btn.addEventListener('keydown', function(e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                this.click();
-            }
-        });
-    });
-}
-
-// open edit picker when display clicked
 document.addEventListener('click', function(e) {
     if (e.target && e.target.id === 'editReserveDateDisplay') {
         openEditDatePicker();

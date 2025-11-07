@@ -33,37 +33,3 @@
   padding: 2px 6px;
 }
 
-/* Calendar control buttons */
-#editModal .calendar-controls {
-  margin-top: 4px !important;
-  margin-bottom: 2px !important;
-}
-
-
-#editModal #editMonthLabel {
-  font-size: 0.75rem;
-}
-
-/* Calendar table */
-#editModal #editCalendarGrid table {
-  margin: 0;
-  border-collapse: separate;
-  border-spacing: 3px;
-  width: 40%;
-}
-
-#editModal #editCalendarGrid th,
-#editModal #editCalendarGrid td {
-  padding: 1px;
-  text-align: center;
-}
-
-#editModal .dp-day {
-  font-size: 0.7rem;
-  border-radius: 4px;
-}
-
-/* Optional subtle hover */
-#editModal .dp-day:hover {
-  background-color: #eef3f7 !important;
-}

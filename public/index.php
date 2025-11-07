@@ -66,27 +66,43 @@ body {
                     <input type="tel" class="form-control" placeholder="Enter your phone number" id="phone" name="phone" required>
                 </div>
 
-                <!-- Reservation Date -->
+                <!-- Check-in Date -->
                 <div class="mb-3 position-relative">
-                    <label for="reserveDateDisplay" class="form-label"><i class="bi bi-calendar-event"></i> Check-in Date</label>
+                    <label for="reserveDateStartDisplay" class="form-label"><i class="bi bi-calendar-event"></i> Check-in Date</label>
                     <div class="input-group">
-                        <input type="text" id="reserveDateDisplay" class="form-control" placeholder="Select Dates" readonly>
-                        <button class="btn btn-outline-secondary" id="clearRangeBtn" type="button" title="Clear dates">Clear</button>
+                        <input type="text" id="reserveDateStartDisplay" class="form-control" placeholder="Select Check-in Date" readonly>
+                        <button class="btn btn-outline-secondary" id="clearStartBtn" type="button" title="Clear date">Clear</button>
                     </div>
-
                     <input type="hidden" id="reserveDateStart" name="reserveDateStart">
-                    <input type="hidden" id="reserveDateEnd" name="reserveDateEnd">
-                    <input type="hidden" id="reserveDate" name="reserveDate">
-
-                    <div id="datePickerPopup" class="card shadow-sm p-2 mt-2 d-none" style="width:320px;">
+                    <div id="datePickerStartPopup" class="card shadow-sm p-2 mt-2 d-none" style="width:320px;">
                         <div class="d-flex justify-content-between align-items-center mb-2">
                             <div>
-                                <button type="button" class="btn btn-sm btn-outline-secondary me-1" id="prevMonthBtn">&lt;</button>
-                                <button type="button" class="btn btn-sm btn-outline-secondary" id="nextMonthBtn">&gt;</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary me-1" id="prevStartMonthBtn">&lt;</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="nextStartMonthBtn">&gt;</button>
                             </div>
-                            <div id="monthLabel" class="fw-medium"></div>
+                            <div id="monthStartLabel" class="fw-medium"></div>
                         </div>
-                        <div id="calendarGrid" class="table-responsive"></div>
+                        <div id="calendarStartGrid" class="table-responsive"></div>
+                    </div>
+                </div>
+
+                <!-- Check-out Date -->
+                <div class="mb-3 position-relative">
+                    <label for="reserveDateEndDisplay" class="form-label"><i class="bi bi-calendar-event"></i> Check-out Date</label>
+                    <div class="input-group">
+                        <input type="text" id="reserveDateEndDisplay" class="form-control" placeholder="Select Check-out Date" readonly>
+                        <button class="btn btn-outline-secondary" id="clearEndBtn" type="button" title="Clear date">Clear</button>
+                    </div>
+                    <input type="hidden" id="reserveDateEnd" name="reserveDateEnd">
+                    <div id="datePickerEndPopup" class="card shadow-sm p-2 mt-2 d-none" style="width:320px;">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div>
+                                <button type="button" class="btn btn-sm btn-outline-secondary me-1" id="prevEndMonthBtn">&lt;</button>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" id="nextEndMonthBtn">&gt;</button>
+                            </div>
+                            <div id="monthEndLabel" class="fw-medium"></div>
+                        </div>
+                        <div id="calendarEndGrid" class="table-responsive"></div>
                     </div>
                 </div>
 
@@ -291,7 +307,7 @@ body {
 </div>
 
 </div>
-<footer class = "text-center mt-5 mb-4 Primary text">
+<footer class = "text-center Primary text">
     Need help? Contact us at support@events.com
 </footer>
     <script src="script.js"></script>
