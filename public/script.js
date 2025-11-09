@@ -7,6 +7,7 @@ let dpCurrentStart = new Date();
 let dpStart = null;
 
 let dpCurrentEnd = new Date();
+
 let dpEnd = null;
 
 // modal start/end separate pickers
